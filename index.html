@@ -225,127 +225,101 @@
 
         <!-- ================= PESTAÑA 2: SIMULADOR / CALCULADORA ================= -->
         <div id="tab-simulador" class="space-y-6 hidden">
-            <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-lg space-y-6">
-                <div class="flex justify-between items-center border-b border-slate-700 pb-4">
-                    <div>
-                        <h2 class="text-lg font-semibold text-white">⚡ Simulador Avanzado de Inversión</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Analiza escenarios teóricos de compra con gastos de gestoría e impuestos incluidos.</p>
-                    </div>
-                    <button onclick="calcularSimulador()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition-all text-sm cursor-pointer">
-                        🔄 Recalcular Simulador
-                    </button>
-                </div>
-
-                <!-- KPIs Simulador -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-slate-900/60 border border-slate-700 p-5 rounded-xl">
-                        <p class="text-sm font-medium text-slate-400">Ingresos Brutos (Simulador)</p>
-                        <p id="sim-res-gross-rent" class="text-2xl font-bold text-white mt-1">0 € <span class="text-xs font-normal text-slate-400">/mes</span></p>
-                        <p id="sim-res-rooms-desc" class="text-xs text-emerald-400 mt-2">habs.</p>
-                    </div>
-                    <div class="bg-slate-900/60 border border-slate-700 p-5 rounded-xl">
-                        <p class="text-sm font-medium text-slate-400">Cuota Hipoteca (Simulador)</p>
-                        <p id="sim-res-mortgage" class="text-2xl font-bold text-white mt-1">0 € <span class="text-xs font-normal text-slate-400">/mes</span></p>
-                        <p id="sim-res-mortgage-desc" class="text-xs text-blue-400 mt-2">préstamo</p>
-                    </div>
-                    <div class="bg-slate-900/60 border border-slate-700 p-5 rounded-xl">
-                        <p class="text-sm font-medium text-slate-400">Cashflow Neto (Simulador)</p>
-                        <p id="sim-res-cashflow" class="text-2xl font-bold mt-1">0 € <span class="text-xs font-normal text-slate-400">/mes</span></p>
-                        <p class="text-xs text-slate-400 mt-2">Beneficio real estimado</p>
-                    </div>
-                    <div class="bg-slate-900/60 border border-slate-700 p-5 rounded-xl">
-                        <p class="text-sm font-medium text-slate-400">Rentabilidad (Simulador)</p>
-                        <p id="sim-res-net-yield" class="text-2xl font-bold text-indigo-400 mt-1">0.00%</p>
-                        <p id="sim-res-coc" class="text-xs text-slate-400 mt-2">Cash-on-Cash: 0.00%</p>
-                    </div>
-                </div>
-
-                <!-- Controles del Simulador -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-                    <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl space-y-5">
-                        <h3 class="text-sm font-semibold text-blue-400 uppercase tracking-wider">Inmueble e Ingresos</h3>
-                        
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Precio de Compra (€)</span>
-                                <input type="number" id="sim-input-price" value="245000" step="1000" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-price" min="100000" max="500000" step="5000" value="245000" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('price', this.value)">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Gastos e Impuestos Compra (%)</span>
-                                <input type="number" id="sim-input-purchase-costs-pct" value="11" step="0.5" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-purchase-costs-pct" min="5" max="15" step="0.5" value="11" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('purchase-costs-pct', this.value)">
-                            <p id="sim-purchase-costs-amount-label" class="text-[11px] text-slate-400">Equivale a aprox. 26.950 € en impuestos, gestoría y notaría</p>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Alquiler por Habitación (€/mes)</span>
-                                <input type="number" id="sim-input-rent" value="600" step="10" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-rent" min="300" max="1000" step="10" value="600" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('rent', this.value)">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Número de Habitaciones</span>
-                                <input type="number" id="sim-input-rooms" value="3" step="1" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-rooms" min="1" max="6" step="1" value="3" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('rooms', this.value)">
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl space-y-5">
-                        <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider">Financiación y Gastos Fijos</h3>
-
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Porcentaje de Hipoteca (%)</span>
-                                <input type="number" id="sim-input-mortgage-pct" value="80" step="1" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-mortgage-pct" min="0" max="100" step="1" value="80" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('mortgage-pct', this.value)">
-                            <p id="sim-mortgage-amount-label" class="text-[11px] text-slate-400">Equivale a 196.000 € de préstamo</p>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Tipo de Interés Anual (%)</span>
-                                <input type="number" id="sim-input-interest" value="3.5" step="0.1" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-interest" min="1" max="7" step="0.1" value="3.5" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('interest', this.value)">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Suministros Mes (€)</span>
-                                <input type="number" id="sim-input-supplies" value="150" step="10" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-supplies" min="0" max="400" step="10" value="150" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('supplies', this.value)">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Fijos Anuales (IBI/Comunidad) (€)</span>
-                                <input type="number" id="sim-input-fixed" value="1500" step="50" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-fixed" min="500" max="3000" step="50" value="1500" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('fixed', this.value)">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300">Provisión Vacancia (%)</span>
-                                <input type="number" id="sim-input-vacancy" value="5" step="1" class="bg-slate-800 border border-slate-700 text-white px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()">
-                            </div>
-                            <input type="range" id="sim-range-vacancy" min="0" max="20" step="1" value="5" class="w-full accent-blue-500 cursor-pointer" oninput="syncSimSlider('vacancy', this.value)">
-                            <p id="sim-vacancy-days-label" class="text-[11px] text-slate-400">Equivale a aprox. 1.5 días sin alquilar al mes</p>
-                        </div>
-                    </div>
-                </div>
+          <style>
+            .sim-editable{background:#fef9c3;color:#111827;border:1px solid #eab308}
+            .sim-result{background:#dcfce7;color:#14532d;border:1px solid #22c55e}
+            .sim-table th,.sim-table td{padding:.45rem .6rem;text-align:right;white-space:nowrap}
+            .sim-table th:first-child,.sim-table td:first-child{text-align:left}
+          </style>
+          <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-lg space-y-6">
+            <div class="flex flex-col md:flex-row justify-between md:items-center border-b border-slate-700 pb-4 gap-3">
+              <div><h2 class="text-lg font-semibold text-white">⚡ Simulador Avanzado de Inversión</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Amarillo: datos editables · Verde: resultados. Como tu hoja de rentabilidad.</p></div>
+              <button onclick="calcularSimulador()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-md text-sm cursor-pointer">🔄 Recalcular</button>
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-slate-900/60 border border-slate-700 p-5 rounded-xl"><p class="text-sm text-slate-400">Alquiler estimado</p><p id="sim-res-gross-rent" class="text-2xl font-bold text-white mt-1">—</p><p id="sim-res-rooms-desc" class="text-xs text-emerald-400 mt-2"></p></div>
+              <div class="bg-slate-900/60 border border-slate-700 p-5 rounded-xl"><p class="text-sm text-slate-400">Cuota hipoteca</p><p id="sim-res-mortgage" class="text-2xl font-bold text-white mt-1">—</p><p id="sim-res-mortgage-desc" class="text-xs text-blue-400 mt-2"></p></div>
+              <div class="bg-slate-900/60 border border-slate-700 p-5 rounded-xl"><p class="text-sm text-slate-400">Cash flow después de hipoteca</p><p id="sim-res-cashflow" class="text-2xl font-bold mt-1">—</p><p class="text-xs text-slate-400 mt-2">Beneficio real estimado</p></div>
+              <div class="bg-slate-900/60 border border-slate-700 p-5 rounded-xl"><p class="text-sm text-slate-400">Rentabilidad bruta</p><p id="sim-res-gross-yield" class="text-2xl font-bold text-indigo-400 mt-1">—</p><p id="sim-res-net-yield" class="text-xs text-slate-300 mt-2"></p><p id="sim-res-coc" class="text-xs text-slate-400 mt-1"></p></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl space-y-3">
+                <h3 class="text-sm font-semibold text-blue-400 uppercase tracking-wider">Inversión inicial</h3>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Precio inmueble + inmobiliaria</span><span class="flex items-center gap-1"><input type="number" id="sim-precio" value="100000" step="1000" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Gastos reforma</span><span class="flex items-center gap-1"><input type="number" id="sim-reforma" value="25000" step="500" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Colaboradora</span><span class="flex items-center gap-1"><input type="number" id="sim-colaboradora" value="0" step="100" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Notaría, registro, etc.</span><span class="flex items-center gap-1"><input type="number" id="sim-notaria" value="1200" step="50" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Alta suministros</span><span class="flex items-center gap-1"><input type="number" id="sim-alta-suministros" value="0" step="50" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">ITP o IVA</span><span class="flex items-center gap-1"><input type="number" id="sim-itp" value="9000" step="100" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">CMEI</span><span class="flex items-center gap-1"><input type="number" id="sim-cmei" value="5250" step="50" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">TOTAL inversión</span><span id="sim-total-inversion" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Dinero propio aportado</span><span id="sim-dinero-propio" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+              </div>
+
+              <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl space-y-3">
+                <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider">Alquiler por habitaciones</h3>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Número de habitaciones</span><span class="flex items-center gap-1"><input type="number" id="sim-habitaciones" value="5" step="1" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">habs.</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Precio por habitación / mes</span><span class="flex items-center gap-1"><input type="number" id="sim-precio-hab" value="350" step="10" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Ocupación estimada</span><span class="flex items-center gap-1"><input type="number" id="sim-ocupacion" value="85" step="1" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">%</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Vacancia entre contratos</span><span class="flex items-center gap-1"><input type="number" id="sim-vacancia-meses" value="0" step="0.5" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">meses/año</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Alquiler mensual</span><span id="sim-alquiler-mes" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Alquiler anual</span><span id="sim-alquiler-ano" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Rentabilidad bruta</span><span id="sim-rent-bruta" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Ocupación mínima sin perder</span><span id="sim-ocupacion-minima" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+              </div>
+
+              <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl space-y-3">
+                <h3 class="text-sm font-semibold text-amber-400 uppercase tracking-wider">Cash flow · gastos anuales</h3>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Seguro impago / año</span><span class="flex items-center gap-1"><input type="number" id="sim-seguro-impago" value="300" step="10" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">IBI / año</span><span class="flex items-center gap-1"><input type="number" id="sim-ibi" value="100" step="10" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Basuras / año</span><span class="flex items-center gap-1"><input type="number" id="sim-basuras" value="200" step="10" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Comunidad / año</span><span class="flex items-center gap-1"><input type="number" id="sim-comunidad" value="200" step="10" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Seguro hogar / año</span><span class="flex items-center gap-1"><input type="number" id="sim-seguro-hogar" value="0" step="10" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Seguro vida / año</span><span class="flex items-center gap-1"><input type="number" id="sim-seguro-vida" value="1200" step="10" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Suministros / año</span><span class="flex items-center gap-1"><input type="number" id="sim-suministros" value="0" step="10" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Reserva averías (% ingresos)</span><span class="flex items-center gap-1"><input type="number" id="sim-reserva-pct" value="0" step="0.5" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">%</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Gestión (% ingresos)</span><span class="flex items-center gap-1"><input type="number" id="sim-gestion-pct" value="0" step="0.5" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">%</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Gastos totales / año</span><span id="sim-gastos-ano" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Cash flow antes hipoteca / mes</span><span id="sim-cf-antes" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Cash flow después hipoteca / mes</span><span id="sim-cf-despues" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Rentabilidad neta</span><span id="sim-rent-neta" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Cash on cash</span><span id="sim-cash-on-cash" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+              </div>
+
+              <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl space-y-3">
+                <h3 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider">Hipoteca y salida</h3>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Importe hipoteca</span><span class="flex items-center gap-1"><input type="number" id="sim-hipoteca" value="80000" step="1000" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Interés anual</span><span class="flex items-center gap-1"><input type="number" id="sim-interes" value="3.5" step="0.1" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">%</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Plazo</span><span class="flex items-center gap-1"><input type="number" id="sim-anos-hipoteca" value="25" step="1" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">años</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Revalorización anual estimada</span><span class="flex items-center gap-1"><input type="number" id="sim-revalorizacion" value="2" step="0.5" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">%</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Cuota mensual</span><span id="sim-cuota" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Intereses totales</span><span id="sim-intereses-totales" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Recuperar inversión (antes hipoteca)</span><span id="sim-payback-antes" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-200 font-semibold">Recuperar dinero propio (después)</span><span id="sim-payback-despues" class="sim-result px-2.5 py-1 rounded min-w-32 text-right font-mono font-bold">—</span></div>
+                <div id="sim-ventas" class="text-xs text-slate-300 space-y-2 pt-2"></div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl overflow-x-auto">
+              <h3 class="text-sm font-semibold text-white mb-1">Escenarios</h3>
+              <p class="text-xs text-slate-400 mb-3">Pesimista: ocupación −15 puntos y precio −10 %. Optimista: ocupación +10 puntos (máx. 100 %) y precio +10 %. No toca tus datos base.</p>
+              <div id="sim-escenarios"></div>
+            </div>
+
+            <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl space-y-3">
+              <h3 class="text-sm font-semibold text-white">Simulaciones guardadas</h3>
+              <p class="text-xs text-slate-400">Se guardan en este aparato (localStorage). Marca 2 o 3 para compararlas lado a lado.</p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="sim-nombre" type="text" placeholder="Nombre, ej. Piso Getafe 5 habs." class="sim-editable px-3 py-2 rounded flex-1 text-sm">
+                <button onclick="guardarSimulacion()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">Guardar simulación</button>
+              </div>
+              <div id="sim-guardadas" class="space-y-2"></div>
+              <div id="sim-comparativa" class="overflow-x-auto"></div>
+            </div>
+          </div>
         </div>
 
         <!-- ================= PESTAÑA 3: CONTABILIDAD ================= -->
@@ -659,76 +633,124 @@
         }
 
         // ================= LÓGICA SIMULADOR =================
-        function syncSimSlider(id, val) {
-            document.getElementById('sim-input-' + id).value = val;
+        const SIM_CAMPOS = ['precio','reforma','colaboradora','notaria','alta-suministros','itp','cmei','habitaciones','precio-hab','ocupacion','vacancia-meses','seguro-impago','ibi','basuras','comunidad','seguro-hogar','seguro-vida','suministros','reserva-pct','gestion-pct','hipoteca','interes','anos-hipoteca','revalorizacion'];
+        const fmtEUR = v => (isFinite(v) ? v : 0).toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+        const fmtPct = v => (isFinite(v) ? v : 0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' %';
+        const escSim = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function simNum(id){ const el=document.getElementById('sim-'+id); return el ? (parseFloat(String(el.value).replace(',','.'))||0) : 0; }
+        function simDatos(){ const d={}; SIM_CAMPOS.forEach(c=>d[c]=simNum(c)); return d; }
+        function cuotaFrancesa(principal, interesAnual, anos){
+            const n = Math.round(anos*12); if(principal<=0||n<=0) return 0;
+            const i = interesAnual/100/12; if(i===0) return principal/n;
+            return principal*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1);
+        }
+        function saldoHipoteca(principal, interesAnual, anos, mesesPagados){
+            const n=Math.round(anos*12), k=Math.min(Math.max(mesesPagados,0),n);
+            if(principal<=0||n<=0||k>=n) return 0;
+            const i=interesAnual/100/12; if(i===0) return principal*(1-k/n);
+            return principal*(Math.pow(1+i,n)-Math.pow(1+i,k))/(Math.pow(1+i,n)-1);
+        }
+        function calcularDatosSim(d, ocupacionExtra=0, precioFactor=1){
+            const inversion = d['precio']+d['reforma']+d['colaboradora']+d['notaria']+d['alta-suministros']+d['itp']+d['cmei'];
+            const ocupacion = Math.min(100, Math.max(0, d['ocupacion']+ocupacionExtra));
+            const factorVacancia = Math.min(1, Math.max(0, (12-d['vacancia-meses'])/12));
+            const alquilerMes = d['habitaciones']*d['precio-hab']*precioFactor*(ocupacion/100)*factorVacancia;
+            const alquilerAno = alquilerMes*12;
+            const gastosFijos = d['seguro-impago']+d['ibi']+d['basuras']+d['comunidad']+d['seguro-hogar']+d['seguro-vida']+d['suministros'];
+            const gastosVariables = alquilerAno*((d['reserva-pct']+d['gestion-pct'])/100);
+            const gastosAno = gastosFijos+gastosVariables;
+            const cuota = cuotaFrancesa(d['hipoteca'], d['interes'], d['anos-hipoteca']);
+            const cfAntesAno = alquilerAno-gastosAno;
+            const cfDespuesAno = cfAntesAno-cuota*12;
+            const dineroPropio = inversion-d['hipoteca'];
+            const rentBruta = inversion>0 ? alquilerAno/inversion*100 : 0;
+            const rentNeta = inversion>0 ? cfAntesAno/inversion*100 : 0;
+            const cashOnCash = dineroPropio>0 ? cfDespuesAno/dineroPropio*100 : 0;
+            // Ocupación mínima: ingreso neto de % variables = gastos fijos + hipoteca
+            const ingresoMaxAno = d['habitaciones']*d['precio-hab']*precioFactor*12*factorVacancia;
+            const factorNeto = 1-(d['reserva-pct']+d['gestion-pct'])/100;
+            const ocupMin = (ingresoMaxAno>0 && factorNeto>0) ? (gastosFijos+cuota*12)/(ingresoMaxAno*factorNeto)*100 : Infinity;
+            return {inversion,ocupacion,alquilerMes,alquilerAno,gastosFijos,gastosAno,cuota,cfAntesAno,cfDespuesAno,dineroPropio,rentBruta,rentNeta,cashOnCash,ocupMin,
+                    interesesTotales: Math.max(0, cuota*Math.round(d['anos-hipoteca']*12)-d['hipoteca'])};
+        }
+        function ponerSim(id, texto){ const el=document.getElementById(id); if(el) el.textContent=texto; }
+        function calcularSimulador(){
+            if(!document.getElementById('sim-precio')) return;
+            const d=simDatos(), r=calcularDatosSim(d);
+            ponerSim('sim-total-inversion', fmtEUR(r.inversion));
+            ponerSim('sim-dinero-propio', fmtEUR(r.dineroPropio));
+            ponerSim('sim-alquiler-mes', fmtEUR(r.alquilerMes));
+            ponerSim('sim-alquiler-ano', fmtEUR(r.alquilerAno));
+            ponerSim('sim-rent-bruta', fmtPct(r.rentBruta));
+            ponerSim('sim-ocupacion-minima', isFinite(r.ocupMin) ? fmtPct(r.ocupMin)+' · '+(r.ocupMin/100*d['habitaciones']).toLocaleString('es-ES',{maximumFractionDigits:2})+' habs.' : 'No cubre ni al 100 %');
+            ponerSim('sim-gastos-ano', fmtEUR(r.gastosAno));
+            ponerSim('sim-cf-antes', fmtEUR(r.cfAntesAno/12));
+            ponerSim('sim-cf-despues', fmtEUR(r.cfDespuesAno/12));
+            ponerSim('sim-rent-neta', fmtPct(r.rentNeta));
+            ponerSim('sim-cash-on-cash', fmtPct(r.cashOnCash));
+            ponerSim('sim-cuota', fmtEUR(r.cuota));
+            ponerSim('sim-intereses-totales', fmtEUR(r.interesesTotales));
+            ponerSim('sim-payback-antes', r.cfAntesAno>0 ? (r.inversion/r.cfAntesAno).toLocaleString('es-ES',{maximumFractionDigits:1})+' años' : 'Sin cash flow positivo');
+            ponerSim('sim-payback-despues', r.cfDespuesAno>0 && r.dineroPropio>0 ? (r.dineroPropio/r.cfDespuesAno).toLocaleString('es-ES',{maximumFractionDigits:1})+' años' : 'Sin cash flow positivo');
+            ponerSim('sim-res-gross-rent', fmtEUR(r.alquilerMes)+' /mes');
+            ponerSim('sim-res-rooms-desc', d['habitaciones']+' habs. a '+fmtEUR(d['precio-hab'])+' · ocupación '+fmtPct(d['ocupacion']));
+            ponerSim('sim-res-mortgage', fmtEUR(r.cuota)+' /mes');
+            ponerSim('sim-res-mortgage-desc', 'Préstamo '+fmtEUR(d['hipoteca'])+' a '+d['anos-hipoteca']+' años');
+            const cf=document.getElementById('sim-res-cashflow');
+            if(cf){ cf.textContent=fmtEUR(r.cfDespuesAno/12)+' /mes'; cf.className='text-2xl font-bold mt-1 '+(r.cfDespuesAno>=0?'text-emerald-400':'text-rose-400'); }
+            ponerSim('sim-res-gross-yield', fmtPct(r.rentBruta));
+            ponerSim('sim-res-net-yield', 'Neta: '+fmtPct(r.rentNeta));
+            ponerSim('sim-res-coc', 'Cash on cash: '+fmtPct(r.cashOnCash));
+            // Venta 5 y 10 años
+            const ventas=[5,10].map(anos=>{
+                const valor=d['precio']*Math.pow(1+d['revalorizacion']/100,anos);
+                const pendiente=saldoHipoteca(d['hipoteca'],d['interes'],d['anos-hipoteca'],anos*12);
+                const ganancia=valor-pendiente-r.dineroPropio+r.cfDespuesAno*anos;
+                return '<div class="border border-slate-700 rounded-lg p-3"><strong class="text-white">Venta en '+anos+' años</strong><br>Valor estimado: '+fmtEUR(valor)+'<br>Hipoteca pendiente: '+fmtEUR(pendiente)+'<br>Ganancia neta estimada (venta − hipoteca − dinero propio + cash flow acumulado): <strong class="'+(ganancia>=0?'text-emerald-400':'text-rose-400')+'">'+fmtEUR(ganancia)+'</strong></div>';
+            }).join('');
+            document.getElementById('sim-ventas').innerHTML=ventas;
+            // Escenarios
+            const esc=[['Pesimista',-15,0.9],['Normal',0,1],['Optimista',10,1.1]].map(([n,o,f])=>({n,r:calcularDatosSim(d,o,f)}));
+            document.getElementById('sim-escenarios').innerHTML='<table class="sim-table w-full text-xs text-slate-200"><thead><tr class="text-slate-400"><th>Escenario</th><th>Ocupación</th><th>Alquiler/mes</th><th>Rent. bruta</th><th>Rent. neta</th><th>Cash flow/mes</th><th>Cash on cash</th></tr></thead><tbody>'+
+              esc.map(e=>'<tr class="border-t border-slate-700"><td class="font-semibold text-white">'+e.n+'</td><td>'+fmtPct(e.r.ocupacion)+'</td><td>'+fmtEUR(e.r.alquilerMes)+'</td><td>'+fmtPct(e.r.rentBruta)+'</td><td>'+fmtPct(e.r.rentNeta)+'</td><td>'+fmtEUR(e.r.cfDespuesAno/12)+'</td><td>'+fmtPct(e.r.cashOnCash)+'</td></tr>').join('')+'</tbody></table>';
+            renderGuardadasSim();
+        }
+        const SIM_KEY='mclhpr_simulaciones_v1';
+        function leerGuardadasSim(){ try{ return JSON.parse(localStorage.getItem(SIM_KEY)||'[]'); }catch(e){ return []; } }
+        function guardarSimulacion(){
+            const nombre=(document.getElementById('sim-nombre').value||'').trim()||('Simulación '+(leerGuardadasSim().length+1));
+            const lista=leerGuardadasSim();
+            lista.push({id:Date.now(),nombre,datos:simDatos()});
+            localStorage.setItem(SIM_KEY,JSON.stringify(lista));
+            document.getElementById('sim-nombre').value='';
+            renderGuardadasSim();
+        }
+        function cargarSimulacion(id){
+            const s=leerGuardadasSim().find(x=>x.id===id); if(!s) return;
+            SIM_CAMPOS.forEach(c=>{ const el=document.getElementById('sim-'+c); if(el && s.datos[c]!==undefined) el.value=s.datos[c]; });
             calcularSimulador();
         }
-
-        // Vincular inputs directos del simulador también a sus rangos
-        ['price', 'purchase-costs-pct', 'rent', 'rooms', 'mortgage-pct', 'interest', 'supplies', 'fixed', 'vacancy'].forEach(id => {
-            const inp = document.getElementById('sim-input-' + id);
-            const rng = document.getElementById('sim-range-' + id);
-            if(inp && rng) {
-                inp.addEventListener('input', () => {
-                    rng.value = inp.value;
-                    calcularSimulador();
-                });
-            }
-        });
-
-        function calcularSimulador() {
-            const price = parseFloat(document.getElementById('sim-input-price').value) || 0;
-            const purchaseCostsPct = parseFloat(document.getElementById('sim-input-purchase-costs-pct').value) || 0;
-            const rent = parseFloat(document.getElementById('sim-input-rent').value) || 0;
-            const rooms = parseFloat(document.getElementById('sim-input-rooms').value) || 0;
-            const mortgagePct = parseFloat(document.getElementById('sim-input-mortgage-pct').value) || 0;
-            const interest = parseFloat(document.getElementById('sim-input-interest').value) || 0;
-            const supplies = parseFloat(document.getElementById('sim-input-supplies').value) || 0;
-            const fixedAnnual = parseFloat(document.getElementById('sim-input-fixed').value) || 0;
-            const vacancyPct = parseFloat(document.getElementById('sim-input-vacancy').value) || 0;
-
-            const daysEquivalent = (30 * (vacancyPct / 100)).toFixed(1);
-            document.getElementById('sim-vacancy-days-label').innerText = `Equivale a aprox. ${daysEquivalent} días sin alquilar al mes`;
-
-            const mortgageAmount = (price * mortgagePct) / 100;
-            document.getElementById('sim-mortgage-amount-label').innerText = `Equivale a ${mortgageAmount.toLocaleString()} € de préstamo`;
-
-            const totalCosts = (price * purchaseCostsPct) / 100;
-            document.getElementById('sim-purchase-costs-amount-label').innerText = `Equivale a aprox. ${Math.round(totalCosts).toLocaleString()} € en impuestos, gestoría y notaría`;
-
-            const grossMonthly = rent * rooms;
-            const vacancyLoss = grossMonthly * (vacancyPct / 100);
-            const effectiveMonthly = grossMonthly - vacancyLoss;
-            const grossAnnual = effectiveMonthly * 12;
-
-            const monthlyInterest = interest / 100 / 12;
-            const totalPayments = 25 * 12;
-            
-            let monthlyMortgage = 0;
-            if (mortgageAmount > 0 && monthlyInterest > 0) {
-                monthlyMortgage = (mortgageAmount * monthlyInterest * Math.pow(1 + monthlyInterest, totalPayments)) / (Math.pow(1 + monthlyInterest, totalPayments) - 1);
-            }
-
-            const annualOperating = fixedAnnual + (supplies * 12);
-            const annualCashflow = (effectiveMonthly * 12) - annualOperating - (monthlyMortgage * 12);
-            const monthlyCashflow = annualCashflow / 12;
-
-            const initialCapital = (price - mortgageAmount) + totalCosts;
-            const netOperatingIncome = grossAnnual - annualOperating;
-            const netYield = price > 0 ? (netOperatingIncome / price) * 100 : 0;
-            const cashOnCash = initialCapital > 0 ? (annualCashflow / initialCapital) * 100 : 0;
-
-            document.getElementById('sim-res-gross-rent').innerHTML = `${grossMonthly.toLocaleString()} € <span class="text-xs font-normal text-slate-400">/mes</span>`;
-            document.getElementById('sim-res-rooms-desc').innerText = `${rooms} habs. a ${rent} €`;
-            document.getElementById('sim-res-mortgage').innerHTML = `${Math.round(monthlyMortgage).toLocaleString()} € <span class="text-xs font-normal text-slate-400">/mes</span>`;
-            document.getElementById('sim-res-mortgage-desc').innerText = `${mortgagePct}% financiado (${Math.round(mortgageAmount).toLocaleString()} €)`;
-            
-            const cfEl = document.getElementById('sim-res-cashflow');
-            cfEl.innerHTML = `${Math.round(monthlyCashflow).toLocaleString()} € <span class="text-xs font-normal text-slate-400">/mes</span>`;
-            cfEl.className = `text-2xl font-bold mt-1 ${monthlyCashflow >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
-            document.getElementById('sim-res-net-yield').innerText = netYield.toFixed(2) + '%';
-            document.getElementById('sim-res-coc').innerText = `Cash-on-Cash: ${cashOnCash.toFixed(2)}%`;
+        function borrarSimulacion(id){
+            const lista=leerGuardadasSim(), s=lista.find(x=>x.id===id);
+            if(!confirm('¿Borrar la simulación «'+(s?s.nombre:'')+'»?')) return;
+            localStorage.setItem(SIM_KEY,JSON.stringify(lista.filter(x=>x.id!==id)));
+            renderGuardadasSim();
+        }
+        function renderGuardadasSim(){
+            const cont=document.getElementById('sim-guardadas'); if(!cont) return;
+            const lista=leerGuardadasSim();
+            cont.innerHTML= lista.length ? lista.map(s=>'<div class="flex flex-wrap items-center gap-2 text-xs border border-slate-700 rounded-lg px-3 py-2"><label class="flex items-center gap-2 flex-1 min-w-40"><input type="checkbox" class="sim-comparar" value="'+s.id+'" onchange="renderComparativaSim()"> <span class="text-white font-semibold">'+escSim(s.nombre)+'</span></label><button onclick="cargarSimulacion('+s.id+')" class="bg-blue-600 text-white px-3 py-1 rounded cursor-pointer">Cargar</button><button onclick="borrarSimulacion('+s.id+')" class="bg-rose-600/20 text-rose-300 border border-rose-500/40 px-3 py-1 rounded cursor-pointer">Borrar</button></div>').join('')
+              : '<p class="text-xs text-slate-400">Todavía no hay simulaciones guardadas.</p>';
+            renderComparativaSim();
+        }
+        function renderComparativaSim(){
+            const cont=document.getElementById('sim-comparativa'); if(!cont) return;
+            const ids=[...document.querySelectorAll('.sim-comparar:checked')].map(x=>Number(x.value)).slice(0,3);
+            if(ids.length<2){ cont.innerHTML='<p class="text-xs text-slate-400">Marca 2 o 3 simulaciones para compararlas.</p>'; return; }
+            const sel=leerGuardadasSim().filter(s=>ids.includes(s.id)).map(s=>({nombre:s.nombre,r:calcularDatosSim(s.datos)}));
+            const filas=[['Inversión total',x=>fmtEUR(x.r.inversion)],['Alquiler / mes',x=>fmtEUR(x.r.alquilerMes)],['Rentabilidad bruta',x=>fmtPct(x.r.rentBruta)],['Rentabilidad neta',x=>fmtPct(x.r.rentNeta)],['Cash flow / mes',x=>fmtEUR(x.r.cfDespuesAno/12)],['Cash on cash',x=>fmtPct(x.r.cashOnCash)]];
+            cont.innerHTML='<table class="sim-table w-full text-xs text-slate-200 mt-2"><thead><tr class="text-slate-400"><th>Concepto</th>'+sel.map(x=>'<th>'+escSim(x.nombre)+'</th>').join('')+'</tr></thead><tbody>'+
+              filas.map(([n,f])=>'<tr class="border-t border-slate-700"><td>'+n+'</td>'+sel.map(x=>'<td>'+f(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
         }
 
         // ================= LÓGICA ACTIVOS Y SUPABASE =================
