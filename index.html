@@ -608,7 +608,10 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                 <div class="flex flex-wrap gap-3">
                     <button onclick="cazaAnadir()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">Añadir a la lista</button>
                     <button onclick="cazaComparar()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">Comparar seleccionados</button>
+                    <label for="caza-csv" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">📥 Importar CSV</label>
+                    <input type="file" id="caza-csv" accept=".csv,text/csv" class="hidden" onchange="cazaImportarCSV(this)">
                 </div>
+                <p class="text-xs text-slate-400">CSV pequeño: nombre;precio;m2;tipo;enlace;foto;nota — una fila por piso/local. Si el enlace ya existe, se actualiza.</p>
                 <p id="caza-mensaje" class="text-sm text-amber-300"></p>
             </div>
             <div id="caza-lista" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -1678,6 +1681,83 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
           </tbody></table>
           <p class="text-xs text-slate-400 mt-3">Verde = mejor de la fila. Ninguno en verde definitivo hasta confirmar cambio de uso, ocupación y cargas.</p></div>`;
         cont.scrollIntoView({behavior:'smooth',block:'start'});
+      };
+
+      function cazaNum(t){
+        t=String(t??'').trim().replace(/[€\s]/g,'');
+        if(!t) return 0;
+        if(t.includes(',')&&t.includes('.')) t=t.replace(/\./g,'').replace(',','.');
+        else if(t.includes(',')) t=t.replace(',','.');
+        else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,'');
+        return parseFloat(t)||0;
+      }
+      function cazaParseCSV(texto){
+        texto=String(texto||'').replace(/^\uFEFF/,'').trim();
+        if(!texto) return [];
+        const primera=texto.split(/\r?\n/)[0]||'';
+        const delim=(primera.split(';').length>=primera.split(',').length)?';':',';
+        const filas=[]; let fila=[], campo='', comillas=false;
+        for(let i=0;i<texto.length;i++){
+          const c=texto[i], n=texto[i+1];
+          if(comillas){
+            if(c==='"'&&n==='"'){campo+='"';i++;}
+            else if(c==='"'){comillas=false;}
+            else campo+=c;
+          }else{
+            if(c==='"') comillas=true;
+            else if(c===delim){fila.push(campo.trim());campo='';}
+            else if(c==='\n'||c==='\r'){
+              if(c==='\r'&&n==='\n') i++;
+              fila.push(campo.trim());campo='';
+              if(fila.some(x=>x!=='')) filas.push(fila);
+              fila=[];
+            }else campo+=c;
+          }
+        }
+        fila.push(campo.trim());
+        if(fila.some(x=>x!=='')) filas.push(fila);
+        if(!filas.length) return [];
+        let cab=filas[0].map(x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim());
+        let inicio=0, idx={nombre:0,precio:1,m2:2,tipo:3,enlace:4,foto:5,nota:6};
+        if(cab.some(x=>['nombre','precio','m2','enlace','nota','tipo','foto'].includes(x))){
+          inicio=1;
+          const busca=(...nombres)=>{for(const n of nombres){const i=cab.indexOf(n);if(i>=0)return i;}return -1;};
+          idx={nombre:busca('nombre','calle','titulo'),precio:busca('precio'),m2:busca('m2','metros','superficie'),tipo:busca('tipo'),enlace:busca('enlace','url','link'),foto:busca('foto','imagen'),nota:busca('nota','notas','analisis')};
+        }
+        const val=(f,i)=>i>=0&&i<f.length?String(f[i]||'').trim():'';
+        return filas.slice(inicio).map(f=>({
+          nombre:val(f,idx.nombre),
+          precio:cazaNum(val(f,idx.precio)),
+          m2:cazaNum(val(f,idx.m2)),
+          tipo:/piso|vivienda/i.test(val(f,idx.tipo))?'Piso':'Local',
+          enlace:val(f,idx.enlace),
+          foto:val(f,idx.foto),
+          nota:val(f,idx.nota)
+        })).filter(x=>x.nombre&&x.precio>0&&x.m2>0);
+      }
+      window.cazaImportarCSV=function(input){
+        const msg=document.getElementById('caza-mensaje');
+        const file=input&&input.files&&input.files[0];
+        if(!file) return;
+        const lector=new FileReader();
+        lector.onload=function(){
+          try{
+            const nuevos=cazaParseCSV(lector.result);
+            if(!nuevos.length){msg.textContent='CSV sin filas válidas. Formato: nombre;precio;m2;tipo;enlace;foto;nota';return;}
+            let anadidos=0, actualizados=0;
+            nuevos.slice().reverse().forEach(x=>{
+              const i=x.enlace?lista.findIndex(y=>y.enlace&&y.enlace===x.enlace):-1;
+              if(i>=0){lista[i]=x;actualizados++;}
+              else{lista.unshift(x);anadidos++;}
+            });
+            guardar(); pintar();
+            document.getElementById('caza-comparativa').innerHTML='';
+            msg.textContent='CSV importado: '+anadidos+' nuevo(s), '+actualizados+' actualizado(s).';
+          }catch(e){msg.textContent='No se pudo leer el CSV.';}
+          input.value='';
+        };
+        lector.onerror=function(){msg.textContent='No se pudo leer el CSV.';input.value='';};
+        lector.readAsText(file,'UTF-8');
       };
       guardar(); pintar();
     })();
