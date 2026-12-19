@@ -604,6 +604,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                         <div><label class="text-xs text-slate-300 block mb-1">Tipo</label><select id="caza-tipo" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"><option>Local</option><option>Piso</option></select></div>
                     </div>
                     <div class="md:col-span-2"><label class="text-xs text-slate-300 block mb-1">Nota rápida</label><textarea id="caza-nota" rows="2" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea></div>
+                    <div class="md:col-span-2"><label class="text-xs text-slate-300 block mb-1">Detalles / análisis completo (opcional)</label><textarea id="caza-detalles" rows="4" placeholder="Análisis detallado del inmueble…" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea></div>
                 </div>
                 <div class="flex flex-wrap gap-3">
                     <button onclick="cazaAnadir()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">Añadir a la lista</button>
@@ -611,7 +612,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                     <label for="caza-csv" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">📥 Importar CSV</label>
                     <input type="file" id="caza-csv" accept=".csv,text/csv" class="hidden" onchange="cazaImportarCSV(this)">
                 </div>
-                <p class="text-xs text-slate-400">CSV pequeño: nombre;precio;m2;tipo;enlace;foto;nota — una fila por piso/local. Si el enlace ya existe, se actualiza.</p>
+                <p class="text-xs text-slate-400">CSV pequeño: nombre;precio;m2;tipo;enlace;foto;nota;detalles — una fila por piso/local. Si el enlace ya existe, se actualiza. Si detalles lleva ; o saltos de línea, ponlo entre comillas.</p>
                 <p id="caza-mensaje" class="text-sm text-amber-300"></p>
             </div>
             <div id="caza-lista" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -1642,6 +1643,8 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
               <h4 class="font-bold text-white">${esc(x.nombre)}</h4>
               <p class="text-emerald-400 font-bold text-xl">${eur(x.precio)} <span class="text-sm text-slate-300 font-normal">· ${num(x.m2)} m² · ${eur(m2precio(x))}/m² · ${esc(x.tipo)}</span></p>
               <p class="text-sm text-slate-300">${esc(x.nota)}</p>
+              <button onclick="cazaDetalles(${i},this)" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3 py-1.5 rounded-lg text-sm cursor-pointer">Ver detalles</button>
+              <div id="caza-detalles-${i}" class="hidden bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-200 whitespace-pre-line">${esc(x.detalles||'Sin análisis detallado todavía. Importa un CSV con la columna detalles o añádelo en el formulario.')}</div>
               <label class="flex items-center gap-2 text-sm text-white pt-1"><input type="checkbox" class="caza-check w-5 h-5" data-i="${i}"> Comparar</label>
               <div class="flex flex-wrap gap-3 pt-2">
                 ${x.enlace?`<a href="${esc(x.enlace)}" target="_blank" rel="noopener" class="text-blue-300 font-semibold text-sm">Abrir anuncio y fotos ↗</a>`:''}
@@ -1650,15 +1653,21 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             </div></article>`;
         }).join('')||'<p class="text-slate-300">No hay inmuebles en la lista.</p>';
       }
+      window.cazaDetalles=function(i,btn){
+        const d=document.getElementById('caza-detalles-'+i); if(!d) return;
+        const abrir=d.classList.contains('hidden');
+        d.classList.toggle('hidden',!abrir);
+        if(btn) btn.textContent=abrir?'Ocultar detalles':'Ver detalles';
+      };
       window.cazaAnadir=function(){
         const v=id=>document.getElementById(id).value.trim();
         const nombre=v('caza-nombre'), precio=parseFloat(v('caza-precio').replace(',','.'))||0, m2=parseFloat(v('caza-m2').replace(',','.'))||0;
         const msg=document.getElementById('caza-mensaje');
         if(!nombre||precio<=0||m2<=0){msg.textContent='Escribe nombre, precio y m² para añadirlo.';return;}
         msg.textContent='';
-        lista.unshift({nombre,precio,m2,tipo:v('caza-tipo'),enlace:v('caza-enlace'),foto:v('caza-foto'),nota:v('caza-nota')});
+        lista.unshift({nombre,precio,m2,tipo:v('caza-tipo'),enlace:v('caza-enlace'),foto:v('caza-foto'),nota:v('caza-nota'),detalles:v('caza-detalles')});
         guardar(); pintar();
-        ['caza-enlace','caza-foto','caza-nombre','caza-precio','caza-m2','caza-nota'].forEach(id=>document.getElementById(id).value='');
+        ['caza-enlace','caza-foto','caza-nombre','caza-precio','caza-m2','caza-nota','caza-detalles'].forEach(id=>document.getElementById(id).value='');
       };
       window.cazaDescartar=function(i){ lista.splice(i,1); guardar(); pintar(); document.getElementById('caza-comparativa').innerHTML=''; };
       window.cazaComparar=function(){
@@ -1718,11 +1727,11 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         if(fila.some(x=>x!=='')) filas.push(fila);
         if(!filas.length) return [];
         let cab=filas[0].map(x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim());
-        let inicio=0, idx={nombre:0,precio:1,m2:2,tipo:3,enlace:4,foto:5,nota:6};
-        if(cab.some(x=>['nombre','precio','m2','enlace','nota','tipo','foto'].includes(x))){
+        let inicio=0, idx={nombre:0,precio:1,m2:2,tipo:3,enlace:4,foto:5,nota:6,detalles:7};
+        if(cab.some(x=>['nombre','precio','m2','enlace','nota','tipo','foto','detalles'].includes(x))){
           inicio=1;
           const busca=(...nombres)=>{for(const n of nombres){const i=cab.indexOf(n);if(i>=0)return i;}return -1;};
-          idx={nombre:busca('nombre','calle','titulo'),precio:busca('precio'),m2:busca('m2','metros','superficie'),tipo:busca('tipo'),enlace:busca('enlace','url','link'),foto:busca('foto','imagen'),nota:busca('nota','notas','analisis')};
+          idx={nombre:busca('nombre','calle','titulo'),precio:busca('precio'),m2:busca('m2','metros','superficie'),tipo:busca('tipo'),enlace:busca('enlace','url','link'),foto:busca('foto','imagen'),nota:busca('nota','notas'),detalles:busca('detalles','detalle','analisis completo','analisis')};
         }
         const val=(f,i)=>i>=0&&i<f.length?String(f[i]||'').trim():'';
         return filas.slice(inicio).map(f=>({
@@ -1732,7 +1741,8 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
           tipo:/piso|vivienda/i.test(val(f,idx.tipo))?'Piso':'Local',
           enlace:val(f,idx.enlace),
           foto:val(f,idx.foto),
-          nota:val(f,idx.nota)
+          nota:val(f,idx.nota),
+          detalles:val(f,idx.detalles)
         })).filter(x=>x.nombre&&x.precio>0&&x.m2>0);
       }
       window.cazaImportarCSV=function(input){
@@ -1743,7 +1753,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         lector.onload=function(){
           try{
             const nuevos=cazaParseCSV(lector.result);
-            if(!nuevos.length){msg.textContent='CSV sin filas válidas. Formato: nombre;precio;m2;tipo;enlace;foto;nota';return;}
+            if(!nuevos.length){msg.textContent='CSV sin filas válidas. Formato: nombre;precio;m2;tipo;enlace;foto;nota;detalles';return;}
             let anadidos=0, actualizados=0;
             nuevos.slice().reverse().forEach(x=>{
               const i=x.enlace?lista.findIndex(y=>y.enlace&&y.enlace===x.enlace):-1;
