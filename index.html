@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Centro de Mando - MCLHPR.SL v6 · Oportunidades</title>
+    <title>MCLHPR.SL v7 · Comparador de pisos</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase JS Client -->
@@ -107,7 +107,10 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
 
         <!-- Navegación por Pestañas -->
         <nav id="nav-principal" class="flex gap-2 overflow-x-auto" aria-label="Secciones principales">
-            <button onclick="cambiarPestana('activos')" id="tab-btn-activos" class="px-5 py-3 font-bold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap tab-activa">
+            <button onclick="cambiarPestana('v6')" id="tab-btn-v6" class="px-5 py-3 font-bold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap tab-activa">
+                <span>⭐ Comparador</span>
+            </button>
+            <button onclick="cambiarPestana('activos')" id="tab-btn-activos" class="px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap">
                 <span>🏠 Pisos y habitaciones</span>
             </button>
             <button onclick="cambiarPestana('simulador')" id="tab-btn-simulador" class="px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap">
@@ -122,13 +125,11 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             <button onclick="cambiarPestana('resumen')" id="tab-btn-resumen" class="px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap">
                 <span>👥 Socios</span>
             </button>
-            <button onclick="cambiarPestana('v6')" id="tab-btn-v6" class="px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap">
-                <span>⭐ Oportunidades v6</span>
-            </button>
+
         </nav>
 
         <!-- ================= PESTAÑA 1: ACTIVOS ================= -->
-        <div id="tab-activos" class="space-y-6">
+        <div id="tab-activos" class="space-y-6 hidden">
             <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                     <span class="text-sm font-medium text-slate-300">Piso Activo:</span>
@@ -680,131 +681,80 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
     </div>
 
 
-        <!-- ================= PESTAÑA 6: OPORTUNIDADES v6 ================= -->
-        <div id="tab-v6" class="space-y-6 hidden">
+        <!-- ================= COMPARADOR v7 (simple) ================= -->
+        <div id="tab-v6" class="space-y-6">
           <style>
-            .v6-in{width:100%;padding:.55rem .7rem;border-radius:.7rem;background:#fef9c3;color:#111827;border:1px solid #eab308;font-weight:600}
-            .v6-lab{font-size:.78rem;font-weight:700;display:block;margin-bottom:.25rem}
-            .v6-card{border:2px solid #dbe7f5;border-radius:1rem;padding:1rem;background:#fff}
-            .v6-tabla{width:100%;font-size:.8rem}.v6-tabla th,.v6-tabla td{padding:.4rem .5rem;text-align:right;white-space:nowrap}.v6-tabla th:first-child,.v6-tabla td:first-child{text-align:left}
-            .v6-mejor{background:#dcfce7;font-weight:800}
+            .c7-in{width:100%;padding:.7rem .8rem;border-radius:.8rem;background:#fef9c3;color:#111827;border:2px solid #eab308;font-weight:600;font-size:1rem}
+            .c7-lab{font-size:.8rem;font-weight:800;display:block;margin-bottom:.25rem}
+            .c7-card{border:2px solid #dbe7f5;border-radius:1.1rem;padding:1rem;background:#fff;box-shadow:0 10px 24px rgba(37,99,235,.10)}
+            .c7-tabla{width:100%;font-size:.85rem;border-collapse:collapse}.c7-tabla th,.c7-tabla td{padding:.45rem .5rem;text-align:right;white-space:nowrap;border-bottom:1px solid #e2e8f0}.c7-tabla th:first-child,.c7-tabla td:first-child{text-align:left;font-weight:700}
+            .c7-mejor{background:#dcfce7;font-weight:800}
+            .c7-big{font-size:1.35rem;font-weight:900}
           </style>
-          <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-lg space-y-6">
+          <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl shadow-lg space-y-4">
             <div>
-              <h2 class="text-xl font-bold text-white">⭐ Oportunidades v6 · tarjetas, comparativa y cálculo completo</h2>
-              <p class="text-sm text-slate-400 mt-1">Usa los datos del simulador/importador. Las oportunidades se guardan en este dispositivo (localStorage): no se crean columnas ni se toca Supabase. Todo lo estimado va marcado y es editable. <strong>MCLHPR v6</strong></p>
+              <h2 class="text-2xl font-bold text-white">⭐ Comparador de pisos</h2>
+              <p class="text-sm text-slate-400 mt-1">Pega el enlace o el texto del anuncio, revisa 4 datos y guárdalo. Se analiza solo: semáforo, cash flow y rentabilidad. <strong>MCLHPR v7</strong></p>
             </div>
+            <div>
+              <label class="c7-lab">1 · Enlace del anuncio (Idealista, Fotocasa, pisos.com…)</label>
+              <input id="c7-url" class="c7-in" type="url" placeholder="https://www.idealista.com/inmueble/…">
+            </div>
+            <div>
+              <label class="c7-lab">2 · Texto del anuncio (si el portal bloquea el enlace, pégalo aquí)</label>
+              <textarea id="c7-texto" class="c7-in" rows="3" placeholder="Piso en venta en Villaverde… 150.000 €, 70 m², 3 hab.…"></textarea>
+            </div>
+            <div class="grid md:grid-cols-2 gap-3">
+              <div>
+                <label class="c7-lab">Foto: enlace de la foto (opcional)</label>
+                <input id="c7-foto" class="c7-in" type="url" placeholder="https://…/foto.jpg" oninput="v7FotoPreview()">
+              </div>
+              <div>
+                <label class="c7-lab">…o sube una foto/captura</label>
+                <input id="c7-foto-file" class="c7-in" type="file" accept="image/*" onchange="v7FotoSubida(this)">
+              </div>
+            </div>
+            <img id="c7-foto-img" class="hidden" style="width:100%;max-height:240px;object-fit:cover;border-radius:1rem" alt="">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="v7Analizar()" class="bg-blue-600 text-white font-black px-6 py-3 rounded-xl cursor-pointer text-lg">🔎 Analizar piso</button>
+              <button type="button" onclick="v7Ejemplo()" class="bg-white border border-slate-300 font-bold px-4 py-3 rounded-xl cursor-pointer">Ver un ejemplo</button>
+              <button type="button" onclick="v7Manual()" class="bg-white border border-slate-300 font-bold px-4 py-3 rounded-xl cursor-pointer">Meter a mano</button>
+            </div>
+            <p id="c7-aviso" class="text-sm font-semibold hidden"></p>
 
-            <div class="tarjeta-relieve space-y-4">
-              <h3 class="font-bold text-lg">1) Guardar la oportunidad actual y verla en tarjetas</h3>
-              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                <div><label class="v6-lab">Nombre</label><input id="v6-nombre" class="v6-in" placeholder="Ej. Villaverde 70 m²"></div>
-                <div><label class="v6-lab">Zona</label><input id="v6-zona" class="v6-in" placeholder="Villaverde"></div>
-                <div><label class="v6-lab">Metros</label><input id="v6-metros" type="number" min="0" class="v6-in" value="70"></div>
-                <div><label class="v6-lab">Estado</label><select id="v6-estado" class="v6-in"><option>mirando</option><option>visita pedida</option><option>oferta hecha</option><option>descartado</option><option>comprado</option></select></div>
-                <div><label class="v6-lab">Enlace anuncio</label><input id="v6-url" type="url" class="v6-in" placeholder="https://..."></div>
-                <div><label class="v6-lab">Foto (URL, opcional)</label><input id="v6-foto" type="url" class="v6-in" placeholder="https://...jpg"></div>
-                <div class="sm:col-span-2"><label class="v6-lab">Notas de los socios</label><input id="v6-notas" class="v6-in" placeholder="Derrama, reforma, visita..."></div>
+            <div id="c7-form" class="hidden space-y-4 border-t border-slate-200 pt-4">
+              <p class="font-black">3 · Revisa lo leído (lo amarillo es estimación, corrígelo si sabes el dato real)</p>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="col-span-2"><label class="c7-lab">Nombre</label><input id="c7-nombre" class="c7-in" oninput="v7Preview()"></div>
+                <div><label class="c7-lab">Zona</label><input id="c7-zona" class="c7-in" oninput="v7Preview()"></div>
+                <div><label class="c7-lab">¿Qué es?</label><select id="c7-tipo" class="c7-in" onchange="v7Preview()"><option value="piso">🏠 Piso</option><option value="local">🏪 Local → piso</option></select></div>
+                <div><label class="c7-lab">Precio (€)</label><input id="c7-precio" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
+                <div><label class="c7-lab">Metros</label><input id="c7-metros" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
+                <div><label class="c7-lab">Habitaciones</label><input id="c7-habs" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
+                <div><label class="c7-lab">Alquiler por hab. (€/mes)</label><input id="c7-preciohab" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
+                <div><label class="c7-lab">Obra estimada (€)</label><input id="c7-reforma" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
+                <div><label class="c7-lab">Comunidad (€/mes)</label><input id="c7-comunidad" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="v6GuardarOportunidad()" class="bg-emerald-600 text-white font-bold px-5 py-3 rounded-xl cursor-pointer">💾 Guardar oportunidad</button>
-                <button type="button" onclick="v6DesdeImportador()" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl cursor-pointer">Traer datos del importador</button>
-                <label class="bg-white border border-slate-300 font-bold px-5 py-3 rounded-xl cursor-pointer">📷 Captura → OCR<input id="v6-ocr" type="file" accept="image/*" class="hidden" onchange="v6OCR(this)"></label>
-              </div>
-              <p id="v6-aviso" class="text-sm font-semibold"></p>
-              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                <div><label class="v6-lab">Ordenar por</label><select id="v6-orden" class="v6-in" onchange="renderV6()"><option value="coc">Cash on cash</option><option value="cf">Cash flow</option><option value="neta">Rentabilidad neta</option><option value="propio">Dinero propio (menor)</option><option value="precio">Precio (menor)</option><option value="fecha">Fecha (nuevo)</option></select></div>
-                <div><label class="v6-lab">Filtrar estado</label><select id="v6-f-estado" class="v6-in" onchange="renderV6()"><option value="">Todos</option><option>mirando</option><option>visita pedida</option><option>oferta hecha</option><option>descartado</option><option>comprado</option></select></div>
-                <div><label class="v6-lab">Filtrar zona (texto)</label><input id="v6-f-zona" class="v6-in" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Semáforo verde: CoC ≥ % y CF ≥ €/mes</label><div class="flex gap-2"><input id="v6-verde-coc" type="number" class="v6-in" value="8" onchange="renderV6()"><input id="v6-verde-cf" type="number" class="v6-in" value="200" onchange="renderV6()"></div></div>
-              </div>
-              <div id="v6-top" class="text-sm"></div>
-              <div id="v6-tarjetas" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="v6Comparar()" class="bg-indigo-600 text-white font-bold px-5 py-3 rounded-xl cursor-pointer">Comparar marcadas (2-4)</button>
-                <button type="button" onclick="v6ComparativaPDF()" class="bg-white border border-slate-300 font-bold px-5 py-3 rounded-xl cursor-pointer">PDF comparativa</button>
-                <button type="button" onclick="v6ExportarCSV()" class="bg-white border border-slate-300 font-bold px-5 py-3 rounded-xl cursor-pointer">Exportar CSV</button>
-                <button type="button" onclick="v6BackupJSON()" class="bg-white border border-slate-300 font-bold px-5 py-3 rounded-xl cursor-pointer">Copia JSON</button>
-              </div>
-              <div id="v6-comparativa" class="overflow-x-auto"></div>
+              <div id="c7-preview" class="c7-card"></div>
+              <button type="button" onclick="v7Guardar()" class="bg-emerald-600 text-white font-black px-6 py-3 rounded-xl cursor-pointer text-lg">✅ Guardar en el comparador</button>
+              <p class="text-xs text-slate-400">Cuenta rápida orientativa: ITP 6 % + notaría 1 % (Madrid 2ª mano), hipoteca 80 % piso / 65 % local al 3,2 % a 25 años, ocupación 85 %, gastos típicos y reserva 5 %. Para el cálculo fino, «Cargar» en la tarjeta lo pasa al simulador.</p>
             </div>
+          </div>
 
-            <div class="tarjeta-relieve space-y-4">
-              <h3 class="font-bold text-lg">2) Impuestos de compra, agencia e hipoteca tipo</h3>
-              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                <div><label class="v6-lab">Comunidad autónoma (ITP estimación editable)</label><select id="v6-ccaa" class="v6-in" onchange="v6CCAA()"><option value="6">Madrid 6%</option><option value="10">Cataluña 10%</option><option value="7">Andalucía 7%</option><option value="10">C. Valenciana 10%</option><option value="8">Galicia 8%</option><option value="6.5">País Vasco 6,5%</option><option value="8">Castilla-La Mancha 8%</option><option value="8">Castilla y León 8%</option><option value="8">Aragón 8%</option><option value="7">Canarias 7%*</option></select></div>
-                <div><label class="v6-lab">Tipo ITP / IVA+AJD %</label><input id="v6-itp-pct" type="number" step="0.1" class="v6-in" value="6"></div>
-                <div><label class="v6-lab">¿Obra nueva?</label><select id="v6-obra-nueva" class="v6-in" onchange="v6ObraNueva()"><option value="no">No, segunda mano (ITP)</option><option value="si">Sí, IVA 10% + AJD</option></select></div>
-                <div><label class="v6-lab">AJD % si obra nueva</label><input id="v6-ajd-pct" type="number" step="0.1" class="v6-in" value="0.75"></div>
-                <div><label class="v6-lab">Agencia % sobre precio</label><input id="v6-agencia-pct" type="number" step="0.5" class="v6-in" value="0"></div>
-                <div><label class="v6-lab">Euríbor % (editable)</label><input id="v6-euribor" type="number" step="0.01" class="v6-in" value="2.2"></div>
-                <div><label class="v6-lab">Diferencial %</label><input id="v6-diferencial" type="number" step="0.01" class="v6-in" value="0.8"></div>
-                <div class="flex items-end"><button type="button" onclick="v6AplicarCompra()" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl cursor-pointer w-full">Aplicar al simulador</button></div>
-              </div>
-              <p class="text-xs">*Tipos orientativos: verifícalos antes de ofertar (hay tipos reducidos y cambios). La revalorización se calcula solo sobre el precio, no sobre la agencia.</p>
-              <div id="v6-compra-res" class="text-sm"></div>
+          <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl shadow-lg space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h3 class="text-xl font-bold text-white">🏆 Tus pisos, del mejor al peor</h3>
+              <select id="c7-orden" class="c7-in" style="width:auto" onchange="renderV6()">
+                <option value="coc">Orden: rentabilidad del efectivo</option>
+                <option value="cf">Orden: cash flow /mes</option>
+                <option value="neta">Orden: rentabilidad neta</option>
+                <option value="propio">Orden: menos dinero propio</option>
+                <option value="precio">Orden: precio</option>
+              </select>
             </div>
-
-            <div class="tarjeta-relieve space-y-4">
-              <h3 class="font-bold text-lg">3) Habitaciones frente a alquiler entero</h3>
-              <div class="grid sm:grid-cols-3 gap-3 text-sm">
-                <div><label class="v6-lab">Alquiler entero €/mes</label><input id="v6-alq-entero" type="number" class="v6-in" value="1000" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Ocupación entero %</label><input id="v6-ocup-entero" type="number" class="v6-in" value="95" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Gastos extra habitaciones €/año</label><input id="v6-gastos-habs" type="number" class="v6-in" value="1800" oninput="renderV6()"></div>
-              </div>
-              <div id="v6-entero" class="overflow-x-auto"></div>
-            </div>
-
-            <div class="tarjeta-relieve space-y-4">
-              <h3 class="font-bold text-lg">4) Fiscalidad SL, salida, TIR/VAN y sensibilidad</h3>
-              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                <div><label class="v6-lab">Sociedades %</label><input id="v6-is-pct" type="number" step="0.5" class="v6-in" value="25" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Amortización mobiliario €/año</label><input id="v6-amort-mob" type="number" class="v6-in" value="500" oninput="renderV6()"></div>
-                <div><label class="v6-lab">¿Servicios tipo hospedaje (IVA)?</label><select id="v6-hospedaje" class="v6-in" onchange="renderV6()"><option value="no">No</option><option value="si">Sí, revisar IVA</option></select></div>
-                <div><label class="v6-lab">IVA soportado deducible €/trim.</label><input id="v6-iva-sop" type="number" class="v6-in" value="0" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Base retenciones profesionales €/trim.</label><input id="v6-ret-base" type="number" class="v6-in" value="0" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Retención 111 %</label><input id="v6-ret-pct" type="number" step="0.5" class="v6-in" value="15" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Coste sacar dinero: dividendos %</label><input id="v6-div-pct" type="number" step="0.5" class="v6-in" value="19" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Persona física tipo efectivo %</label><input id="v6-pf-pct" type="number" step="0.5" class="v6-in" value="30" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Subida alquiler %/año</label><input id="v6-crec-alq" type="number" step="0.5" class="v6-in" value="2" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Subida gastos %/año</label><input id="v6-crec-gastos" type="number" step="0.5" class="v6-in" value="2" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Comisión venta %</label><input id="v6-comision-venta" type="number" step="0.5" class="v6-in" value="3" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Plusvalía municipal estimada €</label><input id="v6-plusvalia" type="number" class="v6-in" value="0" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Impuesto ganancia venta %</label><input id="v6-imp-venta" type="number" step="0.5" class="v6-in" value="25" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Rentabilidad exigida VAN %</label><input id="v6-descuento" type="number" step="0.5" class="v6-in" value="8" oninput="renderV6()"></div>
-                <div class="flex items-end"><button type="button" onclick="v6PasarModelos()" class="bg-emerald-600 text-white font-bold px-4 py-3 rounded-xl cursor-pointer w-full">Pasar 303/111 a Impuestos</button></div>
-              </div>
-              <div id="v6-fiscal" class="text-sm space-y-2"></div>
-              <div id="v6-salida" class="overflow-x-auto"></div>
-              <div id="v6-sensibilidad" class="overflow-x-auto"></div>
-              <div id="v6-marginal" class="text-sm"></div>
-            </div>
-
-            <div class="tarjeta-relieve space-y-4">
-              <h3 class="font-bold text-lg">5) Local → vivienda: checklist y plan B</h3>
-              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-sm" id="v6-check-local"></div>
-              <div class="grid sm:grid-cols-3 gap-3 text-sm">
-                <div><label class="v6-lab">Reventa como local €</label><input id="v6-reventa-local" type="number" class="v6-in" value="0" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Alquiler como local €/mes</label><input id="v6-alq-local" type="number" class="v6-in" value="0" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Plazo licencia meses</label><input id="v6-plazo-licencia" type="number" class="v6-in" value="6" oninput="renderV6()"></div>
-              </div>
-              <div id="v6-local-res" class="text-sm"></div>
-            </div>
-
-            <div class="tarjeta-relieve space-y-4">
-              <h3 class="font-bold text-lg">6) Extras: alertas, reserva, amortizar o reinvertir</h3>
-              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                <div><label class="v6-lab">Fondo reserva mínimo €/inmueble</label><input id="v6-fondo" type="number" class="v6-in" value="3000" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Reserva actual €</label><input id="v6-reserva-actual" type="number" class="v6-in" value="0" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Amortización anticipada €</label><input id="v6-amort-ant" type="number" class="v6-in" value="10000" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Reinvertir rinde %/año</label><input id="v6-reinvertir" type="number" step="0.5" class="v6-in" value="8" oninput="renderV6()"></div>
-                <div><label class="v6-lab">Revisión alquiler</label><input id="v6-fecha-revision" type="date" class="v6-in" onchange="renderV6()"></div>
-                <div><label class="v6-lab">Seguro vence</label><input id="v6-fecha-seguro" type="date" class="v6-in" onchange="renderV6()"></div>
-                <div><label class="v6-lab">IBI / impuestos</label><input id="v6-fecha-ibi" type="date" class="v6-in" onchange="renderV6()"></div>
-              </div>
-              <div id="v6-extras" class="text-sm space-y-2"></div>
-              <p class="text-xs bg-amber-50 border border-amber-200 rounded-xl p-3"><strong>Seguridad pendiente de verdad:</strong> la contraseña del cliente y la clave anónima no protegen los datos. No se ha cambiado el acceso para no dejaros fuera: hace falta crear usuarios en Supabase Auth, activar RLS solo para autenticados de la SL y probarlo antes de quitar la contraseña actual. Hasta entonces, no metas datos sensibles de inquilinos.</p>
-            </div>
+            <p class="text-sm text-slate-400">Marca <strong>Comparar</strong> en 2, 3 o 4 pisos y la tabla sale sola debajo. Se guardan en este dispositivo.</p>
+            <div id="c7-lista" class="grid md:grid-cols-2 gap-4"></div>
+            <div id="c7-comparativa"></div>
           </div>
         </div>
 
@@ -2291,6 +2241,191 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
           cont.innerHTML=items.map((t,i)=>'<label class="flex gap-2 items-center bg-white border border-slate-200 rounded-xl px-3 py-2"><input type="checkbox" class="v6-check-local" onchange="renderV6()"> '+t+'</label>').join('');
         }
 
+
+        // ================= v7 COMPARADOR SIMPLE =================
+        function c7Num(id){const e=document.getElementById(id);return e?Math.max(0,parseEs(e.value)):0;}
+        function c7Txt(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+        function c7Aviso(msg,ok){const a=document.getElementById('c7-aviso');a.textContent=msg;a.className='text-sm font-semibold '+(ok?'text-emerald-700':'text-rose-700');}
+        function v7Semaforo(r,tipo){
+          if(r.cfDespuesAno<=0)return['🔴','No sale: cash flow negativo'];
+          if(r.cashOnCash>=8&&r.cfDespuesAno/12>=200&&tipo!=='local')return['🟢','Vale la pena mirarlo'];
+          return['🟠','Justito: negocia o revisa datos'];
+        }
+        function v7Datos(){
+          const precio=c7Num('c7-precio'),tipo=c7Txt('c7-tipo')||'piso';
+          const d={};SIM_CAMPOS.forEach(c=>d[c]=0);
+          Object.assign(d,{
+            'precio':precio,'reforma':c7Num('c7-reforma'),
+            'itp':Math.round(precio*0.06),'notaria':Math.max(900,Math.round(precio*0.01)),
+            'habitaciones':c7Num('c7-habs'),'precio-hab':c7Num('c7-preciohab'),
+            'ocupacion':85,'vacancia-meses':1,
+            'comunidad':Math.round(c7Num('c7-comunidad')*12),
+            'ibi':Math.max(150,Math.round(precio*0.003)),'seguro-hogar':250,
+            'suministros':1800,'limpieza-ano':1200,'internet-ano':360,'mantenimiento-ano':600,
+            'reserva-pct':5,'gestion-pct':0,
+            'hipoteca':Math.round(precio*(tipo==='local'?0.65:0.80)),
+            'interes':3.2,'anos-hipoteca':25,'pct-gis':33.33,'pct-gonzalo':33.33,'pct-fran':33.34
+          });
+          return d;
+        }
+        function v7ResumenHTML(r,tipo){
+          const sem=v7Semaforo(r,tipo);
+          return '<div class="flex flex-wrap justify-between gap-2 items-center"><span class="c7-big">'+sem[0]+' '+sem[1]+'</span></div>'
+            +'<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2 text-center">'
+            +'<div>Cash flow<br><span class="c7-big">'+fmtEUR(r.cfDespuesAno/12)+'</span>/mes</div>'
+            +'<div>Rentabilidad neta<br><span class="c7-big">'+fmtPct(r.rentNeta)+'</span></div>'
+            +'<div>Del efectivo (CoC)<br><span class="c7-big">'+fmtPct(r.cashOnCash)+'</span></div>'
+            +'<div>Dinero propio<br><span class="c7-big">'+fmtEUR(r.dineroPropio)+'</span></div></div>'
+            +'<p class="text-xs mt-1">Inversión total '+fmtEUR(r.inversion)+' · Alquiler estimado '+fmtEUR(r.alquilerMes)+'/mes · Cuota hipoteca '+fmtEUR(r.cuota)+'/mes</p>';
+        }
+        function v7Preview(){
+          const caja=document.getElementById('c7-preview');if(!caja)return;
+          const d=v7Datos();
+          if(!d.precio||!d.habitaciones||!d['precio-hab']){caja.innerHTML='<strong>Falta precio, habitaciones o alquiler por habitación.</strong> Complétalo arriba y el análisis sale solo.';return;}
+          caja.innerHTML=v7ResumenHTML(calcularDatosSim(d),c7Txt('c7-tipo'));
+        }
+        async function v7Analizar(){
+          const url=c7Txt('c7-url');let texto=c7Txt('c7-texto');
+          if(!url&&!texto){c7Aviso('Pega primero el enlace o el texto del anuncio.',false);return;}
+          if(url&&!texto){
+            c7Aviso('Intentando leer el enlace… si el portal lo bloquea, pega el texto del anuncio.',true);
+            try{
+              const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),6000);
+              const r=await fetch(url,{signal:ctrl.signal});
+              if(r.ok){const h=await r.text();const doc=new DOMParser().parseFromString(h,'text/html');
+                texto=(doc.body?doc.body.innerText:'').slice(0,20000);
+                const og=doc.querySelector('meta[property="og:image"]');
+                if(og&&og.content&&!c7Txt('c7-foto')){document.getElementById('c7-foto').value=og.content;v7FotoPreview();}
+              }
+            }catch(e){/* portal bloquea / CORS: se lee lo que diga la dirección */}
+          }
+          const d=extraerAnuncio(texto,url);
+          const val=k=>(d[k]&&d[k].valor!==''&&d[k].valor!==undefined)?d[k].valor:'';
+          document.getElementById('c7-tipo').value=val('tipo')==='local'?'local':'piso';
+          document.getElementById('c7-precio').value=val('precio');
+          document.getElementById('c7-metros').value=val('metros');
+          document.getElementById('c7-habs').value=val('habs');
+          document.getElementById('c7-preciohab').value=val('precioHab');
+          document.getElementById('c7-reforma').value=val('reforma');
+          document.getElementById('c7-comunidad').value=val('comunidadMes');
+          document.getElementById('c7-zona').value=val('zona');
+          document.getElementById('c7-nombre').value=[val('tipo')==='local'?'Local':'Piso',val('zona'),val('metros')?val('metros')+' m²':'',val('habs')?val('habs')+' habs.':''].filter(Boolean).join(' · ');
+          if(!c7Txt('c7-foto')){
+            const img=String(texto).match(/https?:\/\/[^\s"'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"'<>]*)?/i);
+            if(img){document.getElementById('c7-foto').value=img[0];v7FotoPreview();}
+          }
+          document.getElementById('c7-form').classList.remove('hidden');
+          v7Preview();
+          const faltan=[!val('precio')&&'precio',!val('metros')&&'metros',!val('habs')&&'habitaciones'].filter(Boolean);
+          c7Aviso(faltan.length?('Leído a medias (el portal puede bloquear el enlace): falta '+faltan.join(', ')+'. Escríbelo arriba o pega el texto del anuncio y vuelve a analizar.')
+                                :'Leído. Revisa los datos, mira el semáforo y pulsa «Guardar en el comparador».',!faltan.length);
+          document.getElementById('c7-form').scrollIntoView({behavior:'smooth',block:'start'});
+        }
+        function v7Ejemplo(){
+          document.getElementById('c7-url').value='';
+          document.getElementById('c7-texto').value='Piso en venta en Villaverde, Madrid. 150.000 €. 70 m², 3 hab., 1 baño, planta 3ª. Gastos de comunidad: 45 €/mes. A reformar. Certificado energético E. Año de construcción 1975.';
+          v7Analizar();
+        }
+        function v7Manual(){
+          document.getElementById('c7-form').classList.remove('hidden');v7Preview();
+          document.getElementById('c7-precio').focus();
+        }
+        function v7FotoPreview(){
+          const img=document.getElementById('c7-foto-img'),u=c7Txt('c7-foto');
+          if(u){img.src=u;img.classList.remove('hidden');}else img.classList.add('hidden');
+        }
+        function v7FotoSubida(input){
+          const f=input.files&&input.files[0];if(!f)return;
+          const lector=new FileReader();
+          lector.onload=()=>{
+            const im=new Image();
+            im.onload=()=>{
+              const esc=Math.min(1,900/im.width),cv=document.createElement('canvas');
+              cv.width=Math.round(im.width*esc);cv.height=Math.round(im.height*esc);
+              cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+              document.getElementById('c7-foto').value=cv.toDataURL('image/jpeg',0.72);
+              v7FotoPreview();c7Aviso('Foto puesta. Se guardará con el piso en este dispositivo.',true);
+            };
+            im.src=lector.result;
+          };
+          lector.readAsDataURL(f);input.value='';
+        }
+        function v7Guardar(){
+          const d=v7Datos();
+          if(!d.precio||!d.habitaciones||!d['precio-hab']){c7Aviso('Falta precio, habitaciones o alquiler por habitación: sin eso no se puede analizar.',false);return;}
+          const url=c7Txt('c7-url'),pi=v6PortalId(url),lista=v6Leer(),hoy=new Date().toISOString().slice(0,10);
+          const datos={nombre:c7Txt('c7-nombre')||'Piso '+(lista.length+1),zona:c7Txt('c7-zona'),metros:c7Num('c7-metros'),
+            estado:'mirando',url,foto:c7Txt('c7-foto'),notas:'',portal:pi.portal,portalId:pi.id,
+            tipo:c7Txt('c7-tipo')||'piso',viabilidad:'',datos:d,fechaAlta:hoy};
+          const existente=(pi.portal&&pi.id)?lista.find(o=>o.portal===pi.portal&&o.portalId===pi.id):null;
+          if(existente){
+            const anterior=existente.datos?existente.datos.precio:0;
+            existente.historial=existente.historial||[{fecha:existente.fechaAlta||hoy,precio:anterior}];
+            if(anterior!==d.precio)existente.historial.push({fecha:hoy,precio:d.precio});
+            Object.assign(existente,datos,{id:existente.id,fechaAlta:existente.fechaAlta||hoy,historial:existente.historial});
+            c7Aviso('Ese anuncio ya estaba: actualizado sin duplicar.'+(d.precio<anterior?' Bajó '+fmtEUR(anterior-d.precio)+'.':''),true);
+          }else{
+            lista.push({...datos,id:Date.now(),historial:[{fecha:hoy,precio:d.precio}]});
+            c7Aviso('Guardado en el comparador, abajo del todo.',true);
+          }
+          try{v6GuardarLista(lista);}catch(e){c7Aviso('No cupo en el dispositivo (foto muy grande). Prueba con enlace de foto en vez de subirla.',false);return;}
+          renderV6();
+          document.getElementById('c7-lista').scrollIntoView({behavior:'smooth',block:'start'});
+        }
+        function v7Lista(){
+          const orden=c7Txt('c7-orden')||'coc';
+          const clave={coc:o=>-o.r.cashOnCash,cf:o=>-o.r.cfDespuesAno,neta:o=>-o.r.rentNeta,propio:o=>o.r.dineroPropio,precio:o=>o.datos.precio};
+          return v6Leer().map(o=>({...o,r:calcularDatosSim(o.datos)})).sort((a,b)=>(clave[orden]||clave.coc)(a)-(clave[orden]||clave.coc)(b));
+        }
+        function renderV6(){
+          const cont=document.getElementById('c7-lista');if(!cont)return;
+          const lista=v7Lista();
+          cont.innerHTML=lista.length?lista.map((o,i)=>{
+            const sem=v7Semaforo(o.r,o.tipo);
+            const hist=o.historial||[],bajada=hist.length>1&&hist[hist.length-1].precio<hist[0].precio;
+            return '<div class="c7-card space-y-2">'
+            +(o.foto?'<a href="'+escSim(o.url||o.foto)+'" target="_blank" rel="noopener"><img src="'+escSim(o.foto)+'" alt="" style="width:100%;height:190px;object-fit:cover;border-radius:.9rem"></a>'
+                    :'<div style="height:90px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;background:#eef4ff;border-radius:.9rem">'+(o.tipo==='local'?'🏪':'🏠')+'</div>')
+            +'<div class="flex justify-between gap-2"><strong>'+(i+1)+'. '+escSim(o.nombre)+'</strong><span title="'+escSim(sem[1])+'">'+sem[0]+'</span></div>'
+            +'<p class="text-sm">'+fmtEUR(o.datos.precio)+(o.metros?' · '+o.metros+' m² · '+fmtEUR(o.datos.precio/o.metros)+'/m²':'')+' · '+o.datos.habitaciones+' habs.'+(o.zona?' · '+escSim(o.zona):'')+'</p>'
+            +'<p class="text-sm">Cash flow <strong>'+fmtEUR(o.r.cfDespuesAno/12)+'/mes</strong> · Neta <strong>'+fmtPct(o.r.rentNeta)+'</strong> · Efectivo <strong>'+fmtPct(o.r.cashOnCash)+'</strong><br>Dinero propio '+fmtEUR(o.r.dineroPropio)+' entre los tres: '+fmtEUR(o.r.dineroPropio/3)+' cada uno</p>'
+            +(bajada?'<p class="font-bold text-emerald-700 text-sm">📉 Bajó de '+fmtEUR(hist[0].precio)+' a '+fmtEUR(hist[hist.length-1].precio)+'</p>':'')
+            +'<label class="flex gap-2 items-center font-bold"><input type="checkbox" class="c7-comp" value="'+o.id+'" onchange="v7Comparar()"> Comparar</label>'
+            +'<div class="flex flex-wrap gap-2">'
+            +(o.url?'<a href="'+escSim(o.url)+'" target="_blank" rel="noopener" class="bg-blue-600 text-white font-bold px-3 py-2 rounded-xl">Ver anuncio y fotos ↗</a>':'')
+            +'<button type="button" onclick="v6Cargar('+o.id+')" class="bg-white border border-slate-300 font-bold px-3 py-2 rounded-xl cursor-pointer">Cálculo fino</button>'
+            +'<button type="button" onclick="v6Borrar('+o.id+')" class="bg-rose-600/20 text-rose-700 border border-rose-300 font-bold px-3 py-2 rounded-xl cursor-pointer">Borrar</button>'
+            +'</div></div>';
+          }).join('')
+          :'<p class="text-slate-400">Todavía no hay pisos. Pega un enlace arriba, pulsa «Analizar piso» y guárdalo: aquí saldrán ordenados del mejor al peor.</p>';
+          v7Comparar();
+        }
+        function v7Comparar(){
+          const caja=document.getElementById('c7-comparativa');if(!caja)return;
+          const ids=[...document.querySelectorAll('.c7-comp:checked')].map(x=>Number(x.value));
+          const sel=v7Lista().filter(o=>ids.includes(o.id));
+          if(sel.length<2){caja.innerHTML=sel.length?'<p class="text-sm font-semibold">Marca otro piso más y sale la comparativa.</p>':'';return;}
+          if(sel.length>4){caja.innerHTML='<p class="text-sm font-semibold text-rose-700">Máximo 4 pisos a la vez: desmarca alguno.</p>';return;}
+          const filas=[
+            ['Precio',o=>o.datos.precio,v=>fmtEUR(v),-1],
+            ['€/m²',o=>o.metros?o.datos.precio/o.metros:0,v=>v?fmtEUR(v):'—',-1],
+            ['Inversión total',o=>o.r.inversion,v=>fmtEUR(v),-1],
+            ['Dinero propio',o=>o.r.dineroPropio,v=>fmtEUR(v),-1],
+            ['Alquiler estimado /mes',o=>o.r.alquilerMes,v=>fmtEUR(v),1],
+            ['Cash flow /mes',o=>o.r.cfDespuesAno/12,v=>fmtEUR(v),1],
+            ['Rentabilidad neta',o=>o.r.rentNeta,v=>fmtPct(v),1],
+            ['Rentabilidad del efectivo',o=>o.r.cashOnCash,v=>fmtPct(v),1]
+          ];
+          caja.innerHTML='<h4 class="font-black text-lg mt-2">⚖️ Comparativa (verde = mejor de la fila)</h4><div style="overflow-x:auto"><table class="c7-tabla"><tr><th></th>'
+            +sel.map(o=>'<th>'+v7Semaforo(o.r,o.tipo)[0]+' '+escSim(o.nombre)+(o.foto?'<br><img src="'+escSim(o.foto)+'" style="width:120px;height:75px;object-fit:cover;border-radius:.6rem">':'')+'</th>').join('')+'</tr>'
+            +filas.map(([nombre,fn,fmt,dir])=>{
+                const vals=sel.map(fn),validos=vals.filter(v=>v>0);
+                const mejor=validos.length?(dir>0?Math.max(...validos):Math.min(...validos)):null;
+                return '<tr><td>'+nombre+'</td>'+vals.map(v=>'<td class="'+(mejor!==null&&v===mejor?'c7-mejor':'')+'">'+fmt(v)+'</td>').join('')+'</tr>';
+              }).join('')
+            +'</table></div>';
+        }
+        renderV6();
     </script>
 </body>
 </html>
