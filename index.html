@@ -604,6 +604,11 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                         <div><label class="text-xs text-slate-300 block mb-1">Tipo</label><select id="caza-tipo" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"><option>Local</option><option>Piso</option></select></div>
                     </div>
                     <div class="md:col-span-2"><label class="text-xs text-slate-300 block mb-1">Nota rápida</label><textarea id="caza-nota" rows="2" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea></div>
+                    <div><label class="text-xs text-slate-300 block mb-1">Estado</label><select id="caza-estado" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"><option value="mirando">👀 Mirando</option><option value="visita">📅 Visita pedida</option><option value="oferta">💶 Oferta hecha</option><option value="comprado">✅ Comprado</option><option value="descartado">🚫 Descartado</option></select></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="text-xs text-slate-300 block mb-1">Alquiler €/mes (0 = estimar)</label><input type="number" min="0" id="caza-alquiler" placeholder="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"></div>
+                        <div><label class="text-xs text-slate-300 block mb-1">Reforma € (0 = estimar)</label><input type="number" min="0" id="caza-reforma" placeholder="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"></div>
+                    </div>
                     <div class="md:col-span-2"><label class="text-xs text-slate-300 block mb-1">Detalles / análisis completo (opcional)</label><textarea id="caza-detalles" rows="4" placeholder="Análisis detallado del inmueble…" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea></div>
                 </div>
                 <div class="flex flex-wrap gap-3">
@@ -612,8 +617,18 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                     <label for="caza-csv" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">📥 Importar CSV</label>
                     <input type="file" id="caza-csv" accept=".csv,text/csv" class="hidden" onchange="cazaImportarCSV(this)">
                 </div>
-                <p class="text-xs text-slate-400">CSV pequeño: nombre;precio;m2;tipo;enlace;foto;nota;detalles — una fila por piso/local. Si el enlace ya existe, se actualiza. Si detalles lleva ; o saltos de línea, ponlo entre comillas.</p>
+                <p class="text-xs text-slate-400">CSV pequeño: nombre;precio;m2;tipo;enlace;foto;nota;detalles;estado;semaforo;alquiler;reforma — una fila por piso/local (estado, semaforo, alquiler y reforma opcionales). Si el enlace ya existe, se actualiza y el cambio de precio queda en el histórico. Si detalles lleva ; o saltos de línea, ponlo entre comillas.</p>
                 <p id="caza-mensaje" class="text-sm text-amber-300"></p>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-lg space-y-3">
+                <div class="flex flex-wrap items-end gap-3">
+                    <p id="caza-contador" class="text-white font-bold mr-auto"></p>
+                    <div><label class="text-xs text-slate-300 block mb-1">Ordenar por</label><select id="caza-orden" onchange="cazaOrdenar(this.value)" class="bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"><option value="carga">Orden de carga</option><option value="m2precio">€/m² (menor primero)</option><option value="precio-asc">Precio (menor primero)</option><option value="precio-desc">Precio (mayor primero)</option><option value="m2-desc">m² (mayor primero)</option><option value="precio-max">Precio máximo ofertable</option><option value="fecha">Fecha de alta (reciente primero)</option></select></div>
+                    <div><label class="text-xs text-slate-300 block mb-1">Ver estado</label><select id="caza-filtro-estado" onchange="cazaFiltrar(this.value)" class="bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"><option value="">Todos</option><option value="mirando">👀 Mirando</option><option value="visita">📅 Visita pedida</option><option value="oferta">💶 Oferta hecha</option><option value="comprado">✅ Comprado</option><option value="descartado">🚫 Descartado</option></select></div>
+                    <div><label class="text-xs text-slate-300 block mb-1">Rentabilidad objetivo %</label><input type="number" id="caza-objetivo" min="1" max="30" step="0.5" value="7" onchange="cazaAjustes()" class="w-24 bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"></div>
+                    <div><label class="text-xs text-slate-300 block mb-1">Alquiler estimado €/habitación/mes</label><input type="number" id="caza-alq-m2" min="100" max="1000" step="10" value="430" onchange="cazaAjustes()" class="w-24 bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"></div>
+                </div>
+                <p class="text-xs text-slate-400">🟢 Verde solo si la checklist está completa y el precio no supera el máximo ofertable. 🟡 Amarillo = falta comprobar algo. 🔴 Rojo = descartado o precio más de un 50 % por encima del máximo. Precio máximo orientativo: habitaciones estimadas (1 por cada 18 m²) por el alquiler por habitación, con ocupación 85 % y 15 % de gastos/reserva, dividido por la rentabilidad objetivo, menos reforma estimada (local 600 €/m², piso 300 €/m² si no pones reforma) y 7 % de gastos de compra. Todo editable en «Ver detalles».</p>
             </div>
             <div id="caza-lista" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
             <div id="caza-comparativa"></div>
@@ -1632,32 +1647,131 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
       const num=v=>(Number(v)||0).toLocaleString('es-ES',{maximumFractionDigits:2});
       const m2precio=x=>x.m2>0?Math.round(x.precio/x.m2):0;
       function guardar(){ try{localStorage.setItem(CLAVE,JSON.stringify(lista));}catch(e){} }
+      const ESTADOS={mirando:'👀 Mirando',visita:'📅 Visita pedida',oferta:'💶 Oferta hecha',comprado:'✅ Comprado',descartado:'🚫 Descartado'};
+      const CHECKS=[['cambioUso','Cambio de uso viable / licencia'],['ocupacion','Ocupación (libre u ocupado)'],['cargas','Cargas y deudas'],['estatutos','Estatutos de la comunidad'],['alturaLuz','Altura, luz y ventilación'],['financiacion','Financiación (local o vivienda)']];
+      const hoy=()=>new Date().toISOString().slice(0,10);
+      const fechaTxt=f=>{ if(!f) return '—'; const p=String(f).slice(0,10).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(f); };
+      let ajustes={objetivo:7,alqHab:430,orden:'carga',filtro:''};
+      try{ const a=JSON.parse(localStorage.getItem(CLAVE+'_ajustes')||'{}'); ajustes=Object.assign(ajustes,a); }catch(e){}
+      function guardarAjustes(){ try{localStorage.setItem(CLAVE+'_ajustes',JSON.stringify(ajustes));}catch(e){} }
+      function normalizar(x){
+        x.estado=ESTADOS[x.estado]?x.estado:'mirando';
+        x.semaforo=['auto','verde','amarillo','rojo'].includes(x.semaforo)?x.semaforo:'auto';
+        x.alquiler=Number(x.alquiler)||0; x.reforma=Number(x.reforma)||0;
+        if(!x.fechaAlta) x.fechaAlta=hoy();
+        if(!Array.isArray(x.historial)||!x.historial.length) x.historial=[{fecha:x.fechaAlta,precio:Number(x.precio)||0}];
+        x.checklist=(x.checklist&&typeof x.checklist==='object')?x.checklist:{};
+        return x;
+      }
+      lista.forEach(normalizar);
+      const alquilerMes=x=>x.alquiler>0?x.alquiler:Math.max(1,Math.floor((Number(x.m2)||0)/18))*(Number(ajustes.alqHab)||430);
+      const reformaEst=x=>x.reforma>0?x.reforma:Math.round((Number(x.m2)||0)*(x.tipo==='Piso'?300:600));
+      function precioMaximo(x){
+        const objetivo=(Number(ajustes.objetivo)||7)/100;
+        const netoAnual=alquilerMes(x)*12*0.85*0.85;
+        const inversionMax=objetivo>0?netoAnual/objetivo:0;
+        return Math.max(0,Math.round((inversionMax-reformaEst(x))/1.07));
+      }
+      const checksHechos=x=>CHECKS.filter(c=>x.checklist&&x.checklist[c[0]]).length;
+      function semaforo(x){
+        if(x.semaforo&&x.semaforo!=='auto') return x.semaforo;
+        if(x.estado==='descartado') return 'rojo';
+        const max=precioMaximo(x);
+        if(max>0&&x.precio>max*1.5) return 'rojo';
+        if(checksHechos(x)===CHECKS.length&&max>0&&x.precio<=max) return 'verde';
+        return 'amarillo';
+      }
+      const semTxt=s=>({verde:'🟢 Vale la pena',amarillo:'🟡 Falta comprobar',rojo:'🔴 No / trampa'}[s]||'🟡 Falta comprobar');
+      const semClase=s=>({verde:'bg-emerald-600 text-white',amarillo:'bg-amber-500 text-slate-950',rojo:'bg-rose-600 text-white'}[s]||'bg-amber-500 text-slate-950');
+      function bajada(x){
+        const h=x.historial||[]; if(h.length<2) return 0;
+        return (Number(h[0].precio)||0)-(Number(x.precio)||0);
+      }
       function pintar(){
         const cont=document.getElementById('caza-lista'); if(!cont) return;
-        cont.innerHTML=lista.map((x,i)=>{
+        const obj=document.getElementById('caza-objetivo'); if(obj) obj.value=ajustes.objetivo;
+        const am=document.getElementById('caza-alq-m2'); if(am) am.value=ajustes.alqHab;
+        const ord=document.getElementById('caza-orden'); if(ord) ord.value=ajustes.orden;
+        const fil=document.getElementById('caza-filtro-estado'); if(fil) fil.value=ajustes.filtro;
+        const cuenta={verde:0,amarillo:0,rojo:0}; lista.forEach(x=>cuenta[semaforo(x)]++);
+        const contador=document.getElementById('caza-contador');
+        if(contador) contador.textContent=lista.length+' inmueble(s) · 🟢 '+cuenta.verde+' · 🟡 '+cuenta.amarillo+' · 🔴 '+cuenta.rojo;
+        let items=lista.map((x,i)=>({x,i})).filter(o=>!ajustes.filtro||o.x.estado===ajustes.filtro);
+        const ordenadores={
+          'm2precio':(a,b)=>m2precio(a.x)-m2precio(b.x),
+          'precio-asc':(a,b)=>a.x.precio-b.x.precio,
+          'precio-desc':(a,b)=>b.x.precio-a.x.precio,
+          'm2-desc':(a,b)=>b.x.m2-a.x.m2,
+          'precio-max':(a,b)=>precioMaximo(b.x)-precioMaximo(a.x),
+          'fecha':(a,b)=>String(b.x.fechaAlta).localeCompare(String(a.x.fechaAlta))
+        };
+        if(ordenadores[ajustes.orden]) items.sort(ordenadores[ajustes.orden]);
+        cont.innerHTML=items.map(({x,i})=>{
           const foto=x.foto?`<img src="${esc(x.foto)}" alt="" class="w-full h-44 object-cover">`:`<div class="w-full h-44 flex items-center justify-center bg-slate-900 text-blue-300 font-semibold text-center px-4">Ver fotos en el anuncio ↗</div>`;
           const cab=x.enlace?`<a href="${esc(x.enlace)}" target="_blank" rel="noopener" class="block">${foto}</a>`:foto;
+          const sem=semaforo(x), max=precioMaximo(x), dif=max-(Number(x.precio)||0), baja=bajada(x);
+          const hist=(x.historial||[]).map(h=>`<li>${fechaTxt(h.fecha)} — ${eur(h.precio)}</li>`).join('');
+          const checks=CHECKS.map(c=>`<label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" class="w-5 h-5" ${x.checklist[c[0]]?'checked':''} onchange="cazaCheck(${i},'${c[0]}',this.checked)"> ${c[1]}</label>`).join('');
+          const opcionesEstado=Object.keys(ESTADOS).map(k=>`<option value="${k}" ${x.estado===k?'selected':''}>${ESTADOS[k]}</option>`).join('');
+          const opcionesSem=[['auto','Automático'],['verde','🟢 Verde'],['amarillo','🟡 Amarillo'],['rojo','🔴 Rojo']].map(o=>`<option value="${o[0]}" ${x.semaforo===o[0]?'selected':''}>${o[1]}</option>`).join('');
           return `<article class="bg-slate-800 border border-slate-700 rounded-2xl shadow-lg overflow-hidden">
             ${cab}
             <div class="p-4 space-y-2">
+              <div class="flex flex-wrap gap-2 items-center">
+                <span class="${semClase(sem)} font-bold text-sm px-3 py-1 rounded-full">${semTxt(sem)}</span>
+                <span class="bg-slate-700 text-white text-sm px-3 py-1 rounded-full">${ESTADOS[x.estado]||x.estado}</span>
+                ${baja>0?`<span class="bg-emerald-700 text-white font-bold text-sm px-3 py-1 rounded-full">▼ Bajó ${eur(baja)}</span>`:''}
+              </div>
               <h4 class="font-bold text-white">${esc(x.nombre)}</h4>
               <p class="text-emerald-400 font-bold text-xl">${eur(x.precio)} <span class="text-sm text-slate-300 font-normal">· ${num(x.m2)} m² · ${eur(m2precio(x))}/m² · ${esc(x.tipo)}</span></p>
+              <p class="text-sm text-white">Precio máximo ofertable: <strong class="${dif>=0?'text-emerald-400':'text-rose-400'}">${eur(max)}</strong> <span class="text-slate-300">(${dif>=0?'te sobran '+eur(dif):'habría que negociar '+eur(-dif)} · objetivo ${num(ajustes.objetivo)} %)</span></p>
+              <p class="text-xs text-slate-400">En lista desde ${fechaTxt(x.fechaAlta)} · Checklist ${checksHechos(x)}/${CHECKS.length} comprobado</p>
               <p class="text-sm text-slate-300">${esc(x.nota)}</p>
-              <button onclick="cazaDetalles(${i},this)" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3 py-1.5 rounded-lg text-sm cursor-pointer">Ver detalles</button>
-              <div id="caza-detalles-${i}" class="hidden bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-200 whitespace-pre-line">${esc(x.detalles||'Sin análisis detallado todavía. Importa un CSV con la columna detalles o añádelo en el formulario.')}</div>
+              <button onclick="cazaDetalles(${i},this)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2.5 rounded-xl text-base cursor-pointer border-2 border-blue-300 shadow-lg">🔎 Ver detalles y checklist</button>
+              <div id="caza-detalles-${i}" class="hidden bg-slate-900 border border-slate-700 rounded-lg p-3 space-y-3">
+                <p class="text-sm text-slate-200 whitespace-pre-line">${esc(x.detalles||'Sin análisis detallado todavía. Importa un CSV con la columna detalles o añádelo en el formulario.')}</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-xs text-slate-300 block mb-1">Estado</label><select onchange="cazaEstado(${i},this.value)" class="w-full bg-slate-800 border border-slate-600 text-white px-2 py-2 rounded-lg text-sm">${opcionesEstado}</select></div>
+                  <div><label class="text-xs text-slate-300 block mb-1">Semáforo</label><select onchange="cazaSemaforo(${i},this.value)" class="w-full bg-slate-800 border border-slate-600 text-white px-2 py-2 rounded-lg text-sm">${opcionesSem}</select></div>
+                  <div><label class="text-xs text-slate-300 block mb-1">Alquiler €/mes (0 = estimar ${eur(alquilerMes(x))})</label><input type="number" min="0" value="${x.alquiler||0}" onchange="cazaCampo(${i},'alquiler',this.value)" class="w-full bg-slate-800 border border-slate-600 text-white px-2 py-2 rounded-lg text-sm"></div>
+                  <div><label class="text-xs text-slate-300 block mb-1">Reforma € (0 = estimar ${eur(reformaEst(x))})</label><input type="number" min="0" value="${x.reforma||0}" onchange="cazaCampo(${i},'reforma',this.value)" class="w-full bg-slate-800 border border-slate-600 text-white px-2 py-2 rounded-lg text-sm"></div>
+                  <div><label class="text-xs text-slate-300 block mb-1">Precio actual € (actualiza histórico)</label><input type="number" min="0" value="${x.precio}" onchange="cazaPrecio(${i},this.value)" class="w-full bg-slate-800 border border-slate-600 text-white px-2 py-2 rounded-lg text-sm"></div>
+                </div>
+                <div class="space-y-1.5"><p class="text-sm font-bold text-white">Checklist de comprobación</p>${checks}</div>
+                <div><p class="text-sm font-bold text-white">Histórico de precio</p><ul class="text-sm text-slate-300 list-disc pl-5">${hist||'<li>Sin histórico</li>'}</ul></div>
+              </div>
               <label class="flex items-center gap-2 text-sm text-white pt-1"><input type="checkbox" class="caza-check w-5 h-5" data-i="${i}"> Comparar</label>
               <div class="flex flex-wrap gap-3 pt-2">
                 ${x.enlace?`<a href="${esc(x.enlace)}" target="_blank" rel="noopener" class="text-blue-300 font-semibold text-sm">Abrir anuncio y fotos ↗</a>`:''}
                 <button onclick="cazaDescartar(${i})" class="text-rose-300 font-semibold text-sm cursor-pointer">Descartar</button>
               </div>
             </div></article>`;
-        }).join('')||'<p class="text-slate-300">No hay inmuebles en la lista.</p>';
+        }).join('')||'<p class="text-slate-300">No hay inmuebles con ese estado.</p>';
       }
+      window.cazaOrdenar=function(v){ ajustes.orden=v; guardarAjustes(); pintar(); };
+      window.cazaFiltrar=function(v){ ajustes.filtro=v; guardarAjustes(); pintar(); };
+      window.cazaAjustes=function(){
+        ajustes.objetivo=parseFloat(document.getElementById('caza-objetivo').value)||7;
+        ajustes.alqHab=parseFloat(document.getElementById('caza-alq-m2').value)||430;
+        guardarAjustes(); pintar();
+      };
+      window.cazaEstado=function(i,v){ if(lista[i]){lista[i].estado=v; guardar(); pintar();} };
+      window.cazaSemaforo=function(i,v){ if(lista[i]){lista[i].semaforo=v; guardar(); pintar();} };
+      window.cazaCampo=function(i,campo,v){ if(lista[i]){lista[i][campo]=Math.max(0,parseFloat(String(v).replace(',','.'))||0); guardar(); pintar();} };
+      window.cazaCheck=function(i,clave,valor){ if(lista[i]){lista[i].checklist[clave]=!!valor; guardar(); pintar();} };
+      window.cazaPrecio=function(i,v){
+        const nuevo=parseFloat(String(v).replace(',','.'))||0;
+        if(lista[i]&&nuevo>0&&nuevo!==lista[i].precio){
+          lista[i].precio=nuevo;
+          lista[i].historial.push({fecha:hoy(),precio:nuevo});
+          guardar(); pintar();
+        }
+      };
       window.cazaDetalles=function(i,btn){
         const d=document.getElementById('caza-detalles-'+i); if(!d) return;
         const abrir=d.classList.contains('hidden');
         d.classList.toggle('hidden',!abrir);
-        if(btn) btn.textContent=abrir?'Ocultar detalles':'Ver detalles';
+        if(btn) btn.textContent=abrir?'🔎 Ocultar detalles':'🔎 Ver detalles y checklist';
       };
       window.cazaAnadir=function(){
         const v=id=>document.getElementById(id).value.trim();
@@ -1665,9 +1779,9 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         const msg=document.getElementById('caza-mensaje');
         if(!nombre||precio<=0||m2<=0){msg.textContent='Escribe nombre, precio y m² para añadirlo.';return;}
         msg.textContent='';
-        lista.unshift({nombre,precio,m2,tipo:v('caza-tipo'),enlace:v('caza-enlace'),foto:v('caza-foto'),nota:v('caza-nota'),detalles:v('caza-detalles')});
+        lista.unshift(normalizar({nombre,precio,m2,tipo:v('caza-tipo'),enlace:v('caza-enlace'),foto:v('caza-foto'),nota:v('caza-nota'),detalles:v('caza-detalles'),estado:v('caza-estado'),alquiler:parseFloat(v('caza-alquiler'))||0,reforma:parseFloat(v('caza-reforma'))||0,fechaAlta:hoy(),historial:[{fecha:hoy(),precio}]}));
         guardar(); pintar();
-        ['caza-enlace','caza-foto','caza-nombre','caza-precio','caza-m2','caza-nota','caza-detalles'].forEach(id=>document.getElementById(id).value='');
+        ['caza-enlace','caza-foto','caza-nombre','caza-precio','caza-m2','caza-nota','caza-detalles','caza-alquiler','caza-reforma'].forEach(id=>document.getElementById(id).value='');
       };
       window.cazaDescartar=function(i){ lista.splice(i,1); guardar(); pintar(); document.getElementById('caza-comparativa').innerHTML=''; };
       window.cazaComparar=function(){
@@ -1676,7 +1790,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         if(sel.length<2){msg.textContent='Marca al menos 2 inmuebles para comparar';cont.innerHTML='';return;}
         if(sel.length>4){msg.textContent='Marca como máximo 4 inmuebles para comparar';return;}
         msg.textContent='';
-        const minPrecio=Math.min(...sel.map(x=>x.precio)), maxM2=Math.max(...sel.map(x=>x.m2)), minM2p=Math.min(...sel.map(m2precio));
+        const minPrecio=Math.min(...sel.map(x=>x.precio)), maxM2=Math.max(...sel.map(x=>x.m2)), minM2p=Math.min(...sel.map(m2precio)), maxOfertable=Math.max(...sel.map(precioMaximo)), maxDif=Math.max(...sel.map(x=>precioMaximo(x)-x.precio)), maxChecks=Math.max(...sel.map(checksHechos));
         const verde=b=>b?' class="px-3 py-2 text-emerald-400 font-bold"':' class="px-3 py-2 text-slate-200"';
         const fila=(t,fn,best)=>`<tr class="border-t border-slate-700"><th class="px-3 py-2 text-left text-slate-300">${t}</th>${sel.map(x=>`<td${verde(best(x))}>${fn(x)}</td>`).join('')}</tr>`;
         cont.innerHTML=`<div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-lg overflow-x-auto">
@@ -1685,6 +1799,12 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
           ${fila('Precio €',x=>eur(x.precio),x=>x.precio===minPrecio)}
           ${fila('m²',x=>num(x.m2),x=>x.m2===maxM2)}
           ${fila('€/m²',x=>eur(m2precio(x)),x=>m2precio(x)===minM2p)}
+          ${fila('Semáforo',x=>semTxt(semaforo(x)),x=>semaforo(x)==='verde')}
+          ${fila('Estado',x=>ESTADOS[x.estado]||esc(x.estado),()=>false)}
+          ${fila('Precio máximo ofertable',x=>eur(precioMaximo(x)),x=>precioMaximo(x)===maxOfertable)}
+          ${fila('Margen vs precio',x=>{const d=precioMaximo(x)-x.precio;return (d>=0?'+':'−')+eur(Math.abs(d));},x=>(precioMaximo(x)-x.precio)===maxDif)}
+          ${fila('Checklist',x=>checksHechos(x)+'/'+CHECKS.length,x=>checksHechos(x)===maxChecks&&maxChecks>0)}
+          ${fila('En lista desde',x=>fechaTxt(x.fechaAlta),()=>false)}
           ${fila('Tipo',x=>esc(x.tipo),()=>false)}
           ${fila('Nota',x=>esc(x.nota),()=>false)}
           </tbody></table>
@@ -1727,11 +1847,11 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         if(fila.some(x=>x!=='')) filas.push(fila);
         if(!filas.length) return [];
         let cab=filas[0].map(x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim());
-        let inicio=0, idx={nombre:0,precio:1,m2:2,tipo:3,enlace:4,foto:5,nota:6,detalles:7};
+        let inicio=0, idx={nombre:0,precio:1,m2:2,tipo:3,enlace:4,foto:5,nota:6,detalles:7,estado:8,semaforo:9,alquiler:10,reforma:11};
         if(cab.some(x=>['nombre','precio','m2','enlace','nota','tipo','foto','detalles'].includes(x))){
           inicio=1;
           const busca=(...nombres)=>{for(const n of nombres){const i=cab.indexOf(n);if(i>=0)return i;}return -1;};
-          idx={nombre:busca('nombre','calle','titulo'),precio:busca('precio'),m2:busca('m2','metros','superficie'),tipo:busca('tipo'),enlace:busca('enlace','url','link'),foto:busca('foto','imagen'),nota:busca('nota','notas'),detalles:busca('detalles','detalle','analisis completo','analisis')};
+          idx={nombre:busca('nombre','calle','titulo'),precio:busca('precio'),m2:busca('m2','metros','superficie'),tipo:busca('tipo'),enlace:busca('enlace','url','link'),foto:busca('foto','imagen'),nota:busca('nota','notas'),detalles:busca('detalles','detalle','analisis completo','analisis'),estado:busca('estado'),semaforo:busca('semaforo'),alquiler:busca('alquiler'),reforma:busca('reforma')};
         }
         const val=(f,i)=>i>=0&&i<f.length?String(f[i]||'').trim():'';
         return filas.slice(inicio).map(f=>({
@@ -1742,7 +1862,11 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
           enlace:val(f,idx.enlace),
           foto:val(f,idx.foto),
           nota:val(f,idx.nota),
-          detalles:val(f,idx.detalles)
+          detalles:val(f,idx.detalles),
+          estado:(function(t){t=t.toLowerCase(); if(/visita/.test(t))return 'visita'; if(/oferta/.test(t))return 'oferta'; if(/comprado/.test(t))return 'comprado'; if(/descartado/.test(t))return 'descartado'; return 'mirando';})(val(f,idx.estado)),
+          semaforo:(function(t){t=t.toLowerCase(); if(/verde/.test(t))return 'verde'; if(/rojo/.test(t))return 'rojo'; if(/amarillo/.test(t))return 'amarillo'; return 'auto';})(val(f,idx.semaforo)),
+          alquiler:cazaNum(val(f,idx.alquiler)),
+          reforma:cazaNum(val(f,idx.reforma))
         })).filter(x=>x.nombre&&x.precio>0&&x.m2>0);
       }
       window.cazaImportarCSV=function(input){
@@ -1753,12 +1877,20 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         lector.onload=function(){
           try{
             const nuevos=cazaParseCSV(lector.result);
-            if(!nuevos.length){msg.textContent='CSV sin filas válidas. Formato: nombre;precio;m2;tipo;enlace;foto;nota;detalles';return;}
+            if(!nuevos.length){msg.textContent='CSV sin filas válidas. Formato: nombre;precio;m2;tipo;enlace;foto;nota;detalles;estado;semaforo;alquiler;reforma';return;}
             let anadidos=0, actualizados=0;
             nuevos.slice().reverse().forEach(x=>{
               const i=x.enlace?lista.findIndex(y=>y.enlace&&y.enlace===x.enlace):-1;
-              if(i>=0){lista[i]=x;actualizados++;}
-              else{lista.unshift(x);anadidos++;}
+              if(i>=0){
+                const viejo=lista[i];
+                x.fechaAlta=viejo.fechaAlta; x.checklist=viejo.checklist;
+                x.historial=(viejo.historial||[]).slice();
+                if(x.precio!==viejo.precio) x.historial.push({fecha:hoy(),precio:x.precio});
+                if(!x.alquiler) x.alquiler=viejo.alquiler||0;
+                if(!x.reforma) x.reforma=viejo.reforma||0;
+                lista[i]=normalizar(x);actualizados++;
+              }
+              else{lista.unshift(normalizar(Object.assign(x,{fechaAlta:hoy(),historial:[{fecha:hoy(),precio:x.precio}]})));anadidos++;}
             });
             guardar(); pintar();
             document.getElementById('caza-comparativa').innerHTML='';
