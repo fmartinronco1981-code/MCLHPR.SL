@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MCLHPR.SL v7 · Comparador de pisos</title>
+    <title>Centro de Mando - MCLHPR.SL</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase JS Client -->
@@ -77,7 +77,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             <div>
                 <div class="flex items-center gap-3">
                     <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">MCLHPR.SL</h1>
-                    <span class="bg-emerald-500/15 text-emerald-400 text-xs px-3 py-1 rounded-full border border-emerald-500/30 font-medium">v5 · Importador de anuncios</span>
+                    <span class="bg-emerald-500/15 text-emerald-400 text-xs px-3 py-1 rounded-full border border-emerald-500/30 font-medium">v2 · Interfaz clara</span>
                 </div>
                 <p class="text-slate-400 text-sm mt-1">Pisos, simulador fácil, dinero del mes, impuestos y socios. Todo explicado en cristiano.</p>
             </div>
@@ -107,10 +107,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
 
         <!-- Navegación por Pestañas -->
         <nav id="nav-principal" class="flex gap-2 overflow-x-auto" aria-label="Secciones principales">
-            <button onclick="cambiarPestana('v6')" id="tab-btn-v6" class="px-5 py-3 font-bold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap tab-activa">
-                <span>⭐ Comparador</span>
-            </button>
-            <button onclick="cambiarPestana('activos')" id="tab-btn-activos" class="px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap">
+            <button onclick="cambiarPestana('activos')" id="tab-btn-activos" class="px-5 py-3 font-bold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap tab-activa">
                 <span>🏠 Pisos y habitaciones</span>
             </button>
             <button onclick="cambiarPestana('simulador')" id="tab-btn-simulador" class="px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap">
@@ -125,11 +122,13 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             <button onclick="cambiarPestana('resumen')" id="tab-btn-resumen" class="px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap">
                 <span>👥 Socios</span>
             </button>
-
+            <button onclick="cambiarPestana('caza')" id="tab-btn-caza" class="px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap">
+                <span>🎯 Pisos y locales</span>
+            </button>
         </nav>
 
         <!-- ================= PESTAÑA 1: ACTIVOS ================= -->
-        <div id="tab-activos" class="space-y-6 hidden">
+        <div id="tab-activos" class="space-y-6">
             <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                     <span class="text-sm font-medium text-slate-300">Piso Activo:</span>
@@ -151,72 +150,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             </div>
 
             <!-- KPIs Superiores Activo -->
-            
-
-<div class="tarjeta-relieve space-y-4" id="importador">
- <h3 class="font-bold text-xl">📥 Importar anuncio: pega enlace o texto y se rellena solo</h3>
- <p class="text-sm">1) Pega el enlace de Idealista, Fotocasa o pisos.com <strong>y/o el texto del anuncio copiado</strong>. 2) Revisa verde = sacado del anuncio, amarillo = estimado, rojo = falta. 3) Corrige dos cosas y a calcular.</p>
- <p class="text-xs">Ojo honesto: Idealista suele bloquear la lectura automática del enlace. Lo fiable es pegar también el texto del anuncio (en el móvil: compartir → copiar, o seleccionar el texto). Sin texto, del enlace solo se aprovecha lo que diga la propia dirección.</p>
- <div class="grid gap-3">
-  <div><label class="q-label">Enlace del anuncio</label><input id="imp-url" type="url" inputmode="url" class="q-input" placeholder="https://www.idealista.com/inmueble/..."></div>
-  <div><label class="q-label">Texto del anuncio (pégalo aquí)</label><textarea id="imp-texto" rows="6" class="q-input" style="font-size:1rem;font-weight:400" placeholder="Ej.: Piso en venta en Villaverde, 150.000 €, 70 m², 3 hab., 1 baño, planta 3ª, comunidad 45 €/mes, a reformar..."></textarea></div>
- </div>
- <div class="flex flex-wrap gap-2">
-  <button type="button" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl cursor-pointer" onclick="analizarImportacion()">🔎 Leer anuncio</button>
-  <button type="button" class="bg-white border border-slate-300 font-bold px-5 py-3 rounded-xl cursor-pointer" onclick="ejemploImportacion()">Ver un ejemplo</button>
- </div>
- <p id="imp-aviso" class="text-sm font-semibold hidden"></p>
- <div id="imp-confirmacion" class="hidden space-y-4">
-  <h4 class="font-bold text-lg">Confirma antes de calcular</h4>
-  <div id="imp-campos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-  <div id="imp-precio-max" class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-sm"></div>
-  <button type="button" class="bg-emerald-600 text-white font-bold px-6 py-4 rounded-xl cursor-pointer text-lg" onclick="aplicarImportacion()">✅ Usar estos datos y calcular</button>
- </div>
-</div>
-<div class="tarjeta-relieve space-y-4" id="wizard">
- <h3 class="font-bold text-xl">Empieza aquí: solo 5 datos</h3>
- <p class="text-sm">Elige qué es, escribe los números grandes y mira el semáforo. Lo demás se rellena solo y puedes afinarlo abajo.</p>
- <div class="flex gap-3">
-  <button type="button" id="tipo-piso" class="tipo-btn activo" onclick="elegirTipo('piso')">🏠 Ya es vivienda</button>
-  <button type="button" id="tipo-local" class="tipo-btn" onclick="elegirTipo('local')">🏪 Local → piso</button>
- </div>
- <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-  <div><label class="q-label">1. Precio que piden (€)</label><input id="q-precio" type="number" inputmode="numeric" class="q-input" value="100000" step="1000" oninput="syncQuick()"><p class="q-help" id="q-precio-m2"></p></div>
-  <div><label class="q-label">2. Metros útiles</label><input id="q-metros" type="number" inputmode="numeric" class="q-input" value="80" step="1" oninput="syncQuick()"></div>
-  <div><label class="q-label">3. Habitaciones que saldrán</label><div class="flex items-center gap-2"><button type="button" class="step-btn" onclick="stepQuick('q-habs',-1)">−</button><input id="q-habs" type="number" class="q-input text-center" value="5" min="1" max="12" oninput="syncQuick()"><button type="button" class="step-btn" onclick="stepQuick('q-habs',1)">+</button></div></div>
-  <div><label class="q-label">4. Alquiler por habitación (€/mes)</label><div class="flex items-center gap-2"><button type="button" class="step-btn" onclick="stepQuick('q-precio-hab',-25)">−</button><input id="q-precio-hab" type="number" class="q-input text-center" value="350" step="25" oninput="syncQuick()"><button type="button" class="step-btn" onclick="stepQuick('q-precio-hab',25)">+</button></div></div>
-  <div><label class="q-label">5. Obra / reforma total (€)</label><input id="q-reforma" type="number" inputmode="numeric" class="q-input" value="25000" step="1000" oninput="syncQuick()"><p class="q-help">Si dudas, pon un 15 % más.</p></div>
-  <div><label class="q-label">Hipoteca: % del precio</label><input id="q-hipoteca-pct" type="range" min="0" max="90" step="5" value="80" class="w-full" oninput="syncQuick()"><p class="q-help" id="q-hipoteca-txt"></p></div>
- </div>
- <div class="flex flex-wrap gap-2">
-  <button type="button" class="bg-emerald-600 text-white font-bold px-4 py-3 rounded-xl cursor-pointer" onclick="rellenarTipicos()">✨ Rellenar impuestos y gastos típicos</button>
-  <button type="button" class="bg-white border border-blue-200 text-blue-700 font-bold px-4 py-3 rounded-xl cursor-pointer" onclick="presetOcupacion(75)">Prudente 75 %</button>
-  <button type="button" class="bg-white border border-blue-200 text-blue-700 font-bold px-4 py-3 rounded-xl cursor-pointer" onclick="presetOcupacion(85)">Normal 85 %</button>
-  <button type="button" class="bg-white border border-blue-200 text-blue-700 font-bold px-4 py-3 rounded-xl cursor-pointer" onclick="presetOcupacion(95)">Optimista 95 %</button>
- </div>
- <div id="panel-local" class="hidden space-y-4 border-2 border-amber-300 bg-amber-50 rounded-2xl p-4 text-slate-800">
-  <h4 class="font-bold text-lg">🏪 Convertir local en vivienda: lo que no se puede olvidar</h4>
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-   <div><label class="q-label">¿Se puede cambiar el uso?</label><select id="q-viabilidad" class="q-input" onchange="syncQuick()"><option value="confirmada">✅ Confirmado por técnico/ayuntamiento</option><option value="dudosa" selected>❓ Todavía dudoso</option><option value="no">⛔ No permitido</option></select><p class="q-help">Sin esto confirmado, no compres solo por los números.</p></div>
-   <div><label class="q-label">Proyecto + licencia + tasas (€)</label><input id="sim-licencia-cambio" type="number" class="q-input" value="8000" step="500" oninput="calcularSimulador()"></div>
-   <div><label class="q-label">Obra extra cambio de uso (€)</label><input id="sim-obra-cambio" type="number" class="q-input" value="0" step="1000" oninput="calcularSimulador()"><p class="q-help">Salidas, ventilación, aislamiento, accesibilidad…</p></div>
-   <div><label class="q-label">Meses sin alquilar (licencia+obra)</label><input id="q-meses-obra" type="number" class="q-input" value="9" min="0" max="36" oninput="syncQuick()"></div>
-   <div><label class="q-label">Colchón imprevistos obra (%)</label><input id="q-contingencia" type="number" class="q-input" value="15" min="0" max="50" oninput="syncQuick()"></div>
-   <div><label class="q-label">Si deniegan, ¿se puede alquilar como local? (€/mes)</label><input id="q-alquiler-local" type="number" class="q-input" value="0" step="50" oninput="syncQuick()"></div>
-  </div>
-  <div class="grid sm:grid-cols-2 gap-3 text-sm">
-   <label><input type="checkbox" class="check-local" onchange="syncQuick()"> Uso permitido / Plan RESIDE y normativa municipal revisados</label>
-   <label><input type="checkbox" class="check-local" onchange="syncQuick()"> Estatutos de la comunidad no lo prohíben</label>
-   <label><input type="checkbox" class="check-local" onchange="syncQuick()"> Luz, agua, saneamiento y salida de humos viables</label>
-   <label><input type="checkbox" class="check-local" onchange="syncQuick()"> Banco confirma financiación como local / cambio de uso</label>
-   <label><input type="checkbox" class="check-local" onchange="syncQuick()"> División/agrupación de fincas y registro aclarados</label>
-   <label><input type="checkbox" class="check-local" onchange="syncQuick()"> Arquitecto ha visto el local</label>
-  </div>
-  <div id="resultado-local" class="bg-white rounded-xl p-4 text-sm space-y-2"></div>
- </div>
- <div id="veredicto-simple" class="text-base font-semibold bg-blue-50 border border-blue-200 rounded-2xl p-4 text-slate-800"></div>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl shadow-lg">
                     <p class="text-sm font-medium text-slate-400">Ingresos Brutos (Alquiler)</p>
                     <p id="kpi-ingresos" class="text-2xl font-bold text-white mt-1">0 € <span class="text-xs font-normal text-slate-400">/mes</span></p>
@@ -266,17 +200,6 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                                     <input type="number" id="inp-hipoteca-cuota" oninput="recalcular()" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm font-mono focus:outline-none focus:border-blue-500">
                                 </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="text-xs text-slate-300 block mb-1">Interés hipoteca (%/año, para fiscalidad)</label>
-                                    <input type="number" step="0.01" id="inp-hipoteca-interes" oninput="recalcular()" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm font-mono focus:outline-none focus:border-blue-500">
-                                </div>
-                                <div>
-                                    <label class="text-xs text-slate-300 block mb-1">Vacancia (% ingresos)</label>
-                                    <input type="number" step="0.5" min="0" max="100" id="inp-vacancia" oninput="recalcular()" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm font-mono focus:outline-none focus:border-blue-500">
-                                </div>
-                            </div>
-                            <p class="text-[10px] text-slate-400">Ingresos = solo habitaciones ocupadas, menos vacancia. Igual en Pisos, Socios y Fiscalidad.</p>
                         </div>
                         <div class="space-y-4 bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
                             <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider">Gastos Fijos y Suministros</h3>
@@ -332,7 +255,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                         </div>
                     </div>
                     <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700 text-xs text-slate-400 flex justify-between items-center">
-                        <span>Total ingresos (ocupadas, tras vacancia):</span>
+                        <span>Total Ingresos Habitaciones:</span>
                         <span id="lbl-total-ingresos" class="text-white font-mono font-bold text-sm">0 € /mes</span>
                     </div>
                 </div>
@@ -346,22 +269,10 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             .sim-result{background:#dcfce7;color:#14532d;border:1px solid #22c55e}
             .sim-table th,.sim-table td{padding:.45rem .6rem;text-align:right;white-space:nowrap}
             .sim-table th:first-child,.sim-table td:first-child{text-align:left}
-.q-input{width:100%;font-size:1.25rem;font-weight:700;padding:.8rem;border-radius:.9rem;background:#fef9c3;color:#111827;border:2px solid #eab308}
-.q-label{font-size:.85rem;font-weight:700;display:block;margin-bottom:.35rem}
-.q-help{font-size:.75rem;opacity:.75;margin-top:.3rem}
-.tipo-btn{flex:1;padding:1rem;border-radius:1rem;font-weight:800;border:2px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
-.tipo-btn.activo{background:#2563eb;color:#fff;border-color:#2563eb}
-
-.imp-campo{border:2px solid;border-radius:1rem;padding:.7rem;background:#fff}
-.imp-verde{border-color:#22c55e;background:#f0fdf4}.imp-amarillo{border-color:#eab308;background:#fefce8}.imp-rojo{border-color:#ef4444;background:#fef2f2}
-.imp-campo label{font-size:.78rem;font-weight:800;display:block;margin-bottom:.3rem}
-.imp-campo input,.imp-campo select{width:100%;font-size:1.05rem;font-weight:700;padding:.55rem;border-radius:.7rem}
-.imp-nota{font-size:.72rem;opacity:.75;margin-top:.25rem}
-.step-btn{width:44px;height:44px;border-radius:999px;background:#2563eb;color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer}
           </style>
           <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-lg space-y-6">
             <div class="flex flex-col md:flex-row justify-between md:items-center border-b border-slate-700 pb-4 gap-3">
-              <div><h2 class="text-lg font-semibold text-white">🤔 ¿Me compensa? Piso o local para convertir</h2>
+              <div><h2 class="text-lg font-semibold text-white">🤔 ¿Me compensa comprar este piso?</h2>
               <p class="text-xs text-slate-400 mt-0.5">Amarillo: lo que escribes · Verde: resultados. Sigue los pasos y mira el semáforo.</p></div>
               <button onclick="calcularSimulador()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-md text-sm cursor-pointer">🔄 Recalcular</button>
             </div>
@@ -449,9 +360,9 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div class="bg-slate-900/50 border border-slate-700/60 p-5 rounded-xl space-y-3">
                 <h3 class="text-sm font-semibold text-blue-400 uppercase tracking-wider">Inversión inicial</h3>
-                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Precio inmueble (sin inmobiliaria)</span><span class="flex items-center gap-1"><input type="number" id="sim-precio" value="100000" step="1000" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Precio inmueble + inmobiliaria</span><span class="flex items-center gap-1"><input type="number" id="sim-precio" value="100000" step="1000" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
                 <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Gastos reforma</span><span class="flex items-center gap-1"><input type="number" id="sim-reforma" value="25000" step="500" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
-                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Inmobiliaria / agencia (separado)</span><span class="flex items-center gap-1"><input type="number" id="sim-colaboradora" value="0" step="100" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
+                <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Colaboradora</span><span class="flex items-center gap-1"><input type="number" id="sim-colaboradora" value="0" step="100" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
                 <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Notaría, registro, etc.</span><span class="flex items-center gap-1"><input type="number" id="sim-notaria" value="1200" step="50" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
                 <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">Alta suministros</span><span class="flex items-center gap-1"><input type="number" id="sim-alta-suministros" value="0" step="50" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
                 <div class="flex justify-between items-center gap-3 text-xs"><span class="text-slate-300">ITP o IVA</span><span class="flex items-center gap-1"><input type="number" id="sim-itp" value="9000" step="100" class="sim-editable px-2.5 py-1 rounded w-28 text-right font-mono" oninput="calcularSimulador()"><span class="text-slate-400 w-8">€</span></span></div>
@@ -598,7 +509,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                     <div class="bg-slate-900/60 border border-slate-700 p-4 rounded-xl">
                         <p class="text-xs text-slate-400">Gastos Deducibles Estimados</p>
                         <p id="fiscal-gastos-trim" class="text-xl font-bold text-rose-400 mt-1">0 €</p>
-                        <p class="text-[10px] text-slate-400 mt-1">Intereses hipoteca (no la cuota) + amortización estimada 3 % s/80 % precio + IBI y suministros</p>
+                        <p class="text-[10px] text-slate-400 mt-1">Proporción trimestral de hipotecas, IBI y suministros</p>
                     </div>
                     <div class="bg-slate-900/60 border border-slate-700 p-4 rounded-xl">
                         <p class="text-xs text-slate-400">Beneficio Bruto Estimado</p>
@@ -678,85 +589,33 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             </div>
         </div>
 
-    </div>
 
-
-        <!-- ================= COMPARADOR v7 (simple) ================= -->
-        <div id="tab-v6" class="space-y-6">
-          <style>
-            .c7-in{width:100%;padding:.7rem .8rem;border-radius:.8rem;background:#fef9c3;color:#111827;border:2px solid #eab308;font-weight:600;font-size:1rem}
-            .c7-lab{font-size:.8rem;font-weight:800;display:block;margin-bottom:.25rem}
-            .c7-card{border:2px solid #dbe7f5;border-radius:1.1rem;padding:1rem;background:#fff;box-shadow:0 10px 24px rgba(37,99,235,.10)}
-            .c7-tabla{width:100%;font-size:.85rem;border-collapse:collapse}.c7-tabla th,.c7-tabla td{padding:.45rem .5rem;text-align:right;white-space:nowrap;border-bottom:1px solid #e2e8f0}.c7-tabla th:first-child,.c7-tabla td:first-child{text-align:left;font-weight:700}
-            .c7-mejor{background:#dcfce7;font-weight:800}
-            .c7-big{font-size:1.35rem;font-weight:900}
-          </style>
-          <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl shadow-lg space-y-4">
-            <div>
-              <h2 class="text-2xl font-bold text-white">⭐ Comparador de pisos</h2>
-              <p class="text-sm text-slate-400 mt-1">Pega el enlace o el texto del anuncio, revisa 4 datos y guárdalo. Se analiza solo: semáforo, cash flow y rentabilidad. <strong>MCLHPR v7</strong></p>
+        <!-- ================= PESTAÑA: PISOS Y LOCALES ================= -->
+        <div id="tab-caza" class="space-y-6 hidden">
+            <div class="bg-slate-800 border border-slate-700 p-4 sm:p-6 rounded-2xl shadow-lg space-y-4">
+                <h3 class="text-lg font-semibold text-white">🎯 Añadir inmueble</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="text-xs text-slate-300 block mb-1">Enlace del anuncio</label><input type="url" id="caza-enlace" placeholder="Idealista, Fotocasa o pisos.com" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></div>
+                    <div><label class="text-xs text-slate-300 block mb-1">URL de foto principal (opcional)</label><input type="url" id="caza-foto" placeholder="https://…" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></div>
+                    <div><label class="text-xs text-slate-300 block mb-1">Nombre / calle y zona</label><input type="text" id="caza-nombre" placeholder="Calle… · Zona" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div><label class="text-xs text-slate-300 block mb-1">Precio €</label><input type="number" min="0" id="caza-precio" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></div>
+                        <div><label class="text-xs text-slate-300 block mb-1">m²</label><input type="number" min="0" step="0.01" id="caza-m2" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></div>
+                        <div><label class="text-xs text-slate-300 block mb-1">Tipo</label><select id="caza-tipo" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"><option>Local</option><option>Piso</option></select></div>
+                    </div>
+                    <div class="md:col-span-2"><label class="text-xs text-slate-300 block mb-1">Nota rápida</label><textarea id="caza-nota" rows="2" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea></div>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="cazaAnadir()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">Añadir a la lista</button>
+                    <button onclick="cazaComparar()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">Comparar seleccionados</button>
+                </div>
+                <p id="caza-mensaje" class="text-sm text-amber-300"></p>
             </div>
-            <div>
-              <label class="c7-lab">1 · Enlace del anuncio (Idealista, Fotocasa, pisos.com…)</label>
-              <input id="c7-url" class="c7-in" type="url" placeholder="https://www.idealista.com/inmueble/…">
-            </div>
-            <div>
-              <label class="c7-lab">2 · Texto del anuncio (si el portal bloquea el enlace, pégalo aquí)</label>
-              <textarea id="c7-texto" class="c7-in" rows="3" placeholder="Piso en venta en Villaverde… 150.000 €, 70 m², 3 hab.…"></textarea>
-            </div>
-            <div class="grid md:grid-cols-2 gap-3">
-              <div>
-                <label class="c7-lab">Foto: enlace de la foto (opcional)</label>
-                <input id="c7-foto" class="c7-in" type="url" placeholder="https://…/foto.jpg" oninput="v7FotoPreview()">
-              </div>
-              <div>
-                <label class="c7-lab">…o sube una foto/captura</label>
-                <input id="c7-foto-file" class="c7-in" type="file" accept="image/*" onchange="v7FotoSubida(this)">
-              </div>
-            </div>
-            <img id="c7-foto-img" class="hidden" style="width:100%;max-height:240px;object-fit:cover;border-radius:1rem" alt="">
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="v7Analizar()" class="bg-blue-600 text-white font-black px-6 py-3 rounded-xl cursor-pointer text-lg">🔎 Analizar piso</button>
-              <button type="button" onclick="v7Ejemplo()" class="bg-white border border-slate-300 font-bold px-4 py-3 rounded-xl cursor-pointer">Ver un ejemplo</button>
-              <button type="button" onclick="v7Manual()" class="bg-white border border-slate-300 font-bold px-4 py-3 rounded-xl cursor-pointer">Meter a mano</button>
-            </div>
-            <p id="c7-aviso" class="text-sm font-semibold hidden"></p>
-
-            <div id="c7-form" class="hidden space-y-4 border-t border-slate-200 pt-4">
-              <p class="font-black">3 · Revisa lo leído (lo amarillo es estimación, corrígelo si sabes el dato real)</p>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div class="col-span-2"><label class="c7-lab">Nombre</label><input id="c7-nombre" class="c7-in" oninput="v7Preview()"></div>
-                <div><label class="c7-lab">Zona</label><input id="c7-zona" class="c7-in" oninput="v7Preview()"></div>
-                <div><label class="c7-lab">¿Qué es?</label><select id="c7-tipo" class="c7-in" onchange="v7Preview()"><option value="piso">🏠 Piso</option><option value="local">🏪 Local → piso</option></select></div>
-                <div><label class="c7-lab">Precio (€)</label><input id="c7-precio" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
-                <div><label class="c7-lab">Metros</label><input id="c7-metros" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
-                <div><label class="c7-lab">Habitaciones</label><input id="c7-habs" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
-                <div><label class="c7-lab">Alquiler por hab. (€/mes)</label><input id="c7-preciohab" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
-                <div><label class="c7-lab">Obra estimada (€)</label><input id="c7-reforma" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
-                <div><label class="c7-lab">Comunidad (€/mes)</label><input id="c7-comunidad" class="c7-in" inputmode="decimal" oninput="v7Preview()"></div>
-              </div>
-              <div id="c7-preview" class="c7-card"></div>
-              <button type="button" onclick="v7Guardar()" class="bg-emerald-600 text-white font-black px-6 py-3 rounded-xl cursor-pointer text-lg">✅ Guardar en el comparador</button>
-              <p class="text-xs text-slate-400">Cuenta rápida orientativa: ITP 6 % + notaría 1 % (Madrid 2ª mano), hipoteca 80 % piso / 65 % local al 3,2 % a 25 años, ocupación 85 %, gastos típicos y reserva 5 %. Para el cálculo fino, «Cargar» en la tarjeta lo pasa al simulador.</p>
-            </div>
-          </div>
-
-          <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl shadow-lg space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <h3 class="text-xl font-bold text-white">🏆 Tus pisos, del mejor al peor</h3>
-              <select id="c7-orden" class="c7-in" style="width:auto" onchange="renderV6()">
-                <option value="coc">Orden: rentabilidad del efectivo</option>
-                <option value="cf">Orden: cash flow /mes</option>
-                <option value="neta">Orden: rentabilidad neta</option>
-                <option value="propio">Orden: menos dinero propio</option>
-                <option value="precio">Orden: precio</option>
-              </select>
-            </div>
-            <p class="text-sm text-slate-400">Marca <strong>Comparar</strong> en 2, 3 o 4 pisos y la tabla sale sola debajo. Se guardan en este dispositivo.</p>
-            <div id="c7-lista" class="grid md:grid-cols-2 gap-4"></div>
-            <div id="c7-comparativa"></div>
-          </div>
+            <div id="caza-lista" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            <div id="caza-comparativa"></div>
         </div>
+
+    </div>
 
     <!-- MODAL NUEVO MOVIMIENTO -->
     <div id="modal-movimiento" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
@@ -894,7 +753,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         ];
 
         function cambiarPestana(pestana) {
-            ['activos', 'simulador', 'contabilidad', 'fiscalidad', 'resumen', 'v6'].forEach(p => {
+            ['activos', 'simulador', 'contabilidad', 'fiscalidad', 'resumen', 'caza'].forEach(p => {
                 document.getElementById(`tab-${p}`).classList.add('hidden');
                 document.getElementById(`tab-btn-${p}`).className = "px-5 py-3 font-semibold text-sm cursor-pointer flex items-center gap-2 whitespace-nowrap";
             });
@@ -909,16 +768,14 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             if (pestana === 'simulador') {
                 calcularSimulador();
             }
-            if (pestana === 'v6') { calcularSimulador(); renderV6(); }
         }
 
         // ================= LÓGICA SIMULADOR =================
-        const SIM_CAMPOS = ['precio','reforma','colaboradora','notaria','alta-suministros','itp','cmei','habitaciones','precio-hab','ocupacion','vacancia-meses','seguro-impago','ibi','basuras','comunidad','seguro-hogar','seguro-vida','suministros','reserva-pct','gestion-pct','hipoteca','interes','anos-hipoteca','revalorizacion','muebles','electrodomesticos','otros-iniciales','limpieza-ano','internet-ano','mantenimiento-ano','otros-ano','pct-gis','pct-gonzalo','pct-fran','licencia-cambio','obra-cambio'];
+        const SIM_CAMPOS = ['precio','reforma','colaboradora','notaria','alta-suministros','itp','cmei','habitaciones','precio-hab','ocupacion','vacancia-meses','seguro-impago','ibi','basuras','comunidad','seguro-hogar','seguro-vida','suministros','reserva-pct','gestion-pct','hipoteca','interes','anos-hipoteca','revalorizacion','muebles','electrodomesticos','otros-iniciales','limpieza-ano','internet-ano','mantenimiento-ano','otros-ano','pct-gis','pct-gonzalo','pct-fran'];
         const fmtEUR = v => (isFinite(v) ? v : 0).toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
         const fmtPct = v => (isFinite(v) ? v : 0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' %';
         const escSim = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        function parseEs(v){ if(v===null||v===undefined) return 0; let x=String(v).trim().replace(/\s/g,'').replace(/€/g,''); if(x.includes(',')) x=x.replace(/\./g,'').replace(',','.'); else if(/^\d{1,3}(\.\d{3})+$/.test(x)) x=x.replace(/\./g,''); const n=parseFloat(x); return isFinite(n)?n:0; }
-        function simNum(id){ const el=document.getElementById('sim-'+id); let n=el?parseEs(el.value):0; const topes={'ocupacion':100,'reserva-pct':100,'gestion-pct':100,'pct-gis':100,'pct-gonzalo':100,'pct-fran':100,'vacancia-meses':12,'anos-hipoteca':40,'interes':20,'habitaciones':30}; if(id!=='revalorizacion') n=Math.max(0,n); if(topes[id]!==undefined) n=Math.min(topes[id],n); return n; }
+        function simNum(id){ const el=document.getElementById('sim-'+id); return el ? (parseFloat(String(el.value).replace(',','.'))||0) : 0; }
         function simDatos(){ const d={}; SIM_CAMPOS.forEach(c=>d[c]=simNum(c)); return d; }
         function cuotaFrancesa(principal, interesAnual, anos){
             const n = Math.round(anos*12); if(principal<=0||n<=0) return 0;
@@ -932,7 +789,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             return principal*(Math.pow(1+i,n)-Math.pow(1+i,k))/(Math.pow(1+i,n)-1);
         }
         function calcularDatosSim(d, ocupacionExtra=0, precioFactor=1){
-            const inversion = d['precio']+d['reforma']+d['colaboradora']+d['notaria']+d['alta-suministros']+d['itp']+d['cmei']+(d['muebles']||0)+(d['electrodomesticos']||0)+(d['otros-iniciales']||0)+(window.__tipoSim==='local'?((d['licencia-cambio']||0)+(d['obra-cambio']||0)):0);
+            const inversion = d['precio']+d['reforma']+d['colaboradora']+d['notaria']+d['alta-suministros']+d['itp']+d['cmei']+(d['muebles']||0)+(d['electrodomesticos']||0)+(d['otros-iniciales']||0);
             const ocupacion = Math.min(100, Math.max(0, d['ocupacion']+ocupacionExtra));
             const factorVacancia = Math.min(1, Math.max(0, (12-d['vacancia-meses'])/12));
             const alquilerMes = d['habitaciones']*d['precio-hab']*precioFactor*(ocupacion/100)*factorVacancia;
@@ -994,224 +851,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             const esc=[['Pesimista',-15,0.9],['Normal',0,1],['Optimista',10,1.1]].map(([n,o,f])=>({n,r:calcularDatosSim(d,o,f)}));
             document.getElementById('sim-escenarios').innerHTML='<table class="sim-table w-full text-xs text-slate-200"><thead><tr class="text-slate-400"><th>Escenario</th><th>Ocupación</th><th>Alquiler/mes</th><th>Rent. bruta</th><th>Rent. neta</th><th>Cash flow/mes</th><th>Cash on cash</th></tr></thead><tbody>'+
               esc.map(e=>'<tr class="border-t border-slate-700"><td class="font-semibold text-white">'+e.n+'</td><td>'+fmtPct(e.r.ocupacion)+'</td><td>'+fmtEUR(e.r.alquilerMes)+'</td><td>'+fmtPct(e.r.rentBruta)+'</td><td>'+fmtPct(e.r.rentNeta)+'</td><td>'+fmtEUR(e.r.cfDespuesAno/12)+'</td><td>'+fmtPct(e.r.cashOnCash)+'</td></tr>').join('')+'</tbody></table>';
-            actualizarPanelNovato(d,r); actualizarWizard(d,r);
             renderGuardadasSim();
-        }
-
-
-        window.__tipoSim='piso';
-        function qNum(id){const e=document.getElementById(id);return e?Math.max(0,parseEs(e.value)):0;}
-        function elegirTipo(t){window.__tipoSim=t;document.getElementById('tipo-piso').classList.toggle('activo',t==='piso');document.getElementById('tipo-local').classList.toggle('activo',t==='local');document.getElementById('panel-local').classList.toggle('hidden',t!=='local');syncQuick();}
-        function stepQuick(id,delta){const e=document.getElementById(id);e.value=Math.max(0,qNum(id)+delta);syncQuick();}
-        function presetOcupacion(v){document.getElementById('sim-ocupacion').value=v;calcularSimulador();}
-        function syncQuick(){
-          const precio=qNum('q-precio'), metros=qNum('q-metros');
-          document.getElementById('sim-precio').value=precio;
-          document.getElementById('sim-habitaciones').value=Math.max(1,qNum('q-habs'));
-          document.getElementById('sim-precio-hab').value=qNum('q-precio-hab');
-          const contingencia=window.__tipoSim==='local'?qNum('q-contingencia'):0;
-          document.getElementById('sim-reforma').value=Math.round(qNum('q-reforma')*(1+contingencia/100));
-          const pct=qNum('q-hipoteca-pct');
-          document.getElementById('sim-hipoteca').value=Math.round(precio*pct/100);
-          document.getElementById('q-precio-m2').textContent=metros>0?('Son '+fmtEUR(precio/metros)+' por m². Compara con pisos ya vivienda de la zona.'):'';
-          document.getElementById('q-hipoteca-txt').textContent=pct+' % = '+fmtEUR(precio*pct/100)+(window.__tipoSim==='local'?' · Ojo: en locales el banco suele prestar menos y más caro.':'');
-          calcularSimulador();
-        }
-        function rellenarTipicos(){
-          const precio=qNum('q-precio');
-          document.getElementById('sim-itp').value=Math.round(precio*0.06);
-          document.getElementById('sim-notaria').value=Math.max(900,Math.round(precio*0.01));
-          const setSiCero=(id,v)=>{const e=document.getElementById(id);if(e&&!(parseFloat(e.value)>0))e.value=v;};
-          setSiCero('sim-seguro-hogar',250);setSiCero('sim-seguro-impago',300);setSiCero('sim-suministros',1800);setSiCero('sim-limpieza-ano',1200);setSiCero('sim-internet-ano',360);setSiCero('sim-mantenimiento-ano',600);setSiCero('sim-ibi',Math.max(200,Math.round(precio*0.003)));setSiCero('sim-comunidad',720); if(!(parseFloat(document.getElementById('sim-gestion-pct').value)>0))document.getElementById('sim-gestion-pct').value=5;
-          if(!(parseFloat(document.getElementById('sim-reserva-pct').value)>0))document.getElementById('sim-reserva-pct').value=5;
-          calcularSimulador();
-          alert('Rellenado orientativo: ITP 6 % (Madrid, segunda mano), notaría/registro 1 % y gastos típicos. Revísalo: si es obra nueva o local nuevo puede ser IVA+AJD, no ITP.');
-        }
-        function actualizarWizard(d,r){
-          const v=document.getElementById('veredicto-simple'); if(!v)return;
-          const porPersona=r.cfDespuesAno/12/3;
-          v.innerHTML='En cristiano: ponéis <strong>'+fmtEUR(r.dineroPropio)+'</strong> de efectivo entre los tres. Si se alquila como has puesto, quedan <strong>'+fmtEUR(r.cfDespuesAno/12)+'/mes</strong> tras gastos e hipoteca ('+fmtEUR(porPersona)+'/mes por persona a partes iguales). Vuestro efectivo rinde <strong>'+fmtPct(r.cashOnCash)+'</strong> al año.';
-          const rl=document.getElementById('resultado-local');
-          if(rl&&window.__tipoSim==='local'){
-            const meses=qNum('q-meses-obra'), costeEspera=meses*(r.cuota+r.gastosAno/12);
-            const checks=document.querySelectorAll('.check-local:checked').length;
-            const viab=document.getElementById('q-viabilidad').value;
-            rl.innerHTML='<p><strong>Coste de convertir:</strong> licencia/proyecto/tasas '+fmtEUR(d['licencia-cambio']||0)+' + obra extra '+fmtEUR(d['obra-cambio']||0)+' + reforma con colchón '+fmtEUR(d['reforma'])+'.</p>'
-            +'<p><strong>'+meses+' meses sin ingresos:</strong> solo hipoteca y gastos ya son unos <strong>'+fmtEUR(costeEspera)+'</strong>. Ten ese colchón aparte.</p>'
-            +'<p><strong>Comprobaciones hechas:</strong> '+checks+' de 6.'+(checks<6?' Faltan por confirmar antes de firmar.':' Todas marcadas.')+'</p>'
-            +(viab==='no'?'<p class="font-bold text-rose-700">⛔ Si el cambio de uso no está permitido, este cálculo como vivienda no vale.</p>':viab==='dudosa'?'<p class="font-bold text-amber-700">❓ Viabilidad dudosa: pide confirmación técnica/municipal y, si compras, condición suspensiva o arras con salida si deniegan.</p>':'<p class="font-bold text-emerald-700">✅ Viabilidad confirmada: aun así deja licencia, plazo y financiación por escrito.</p>')
-            +'<p><strong>Plan B si deniegan:</strong> alquilar como local por '+fmtEUR(qNum('q-alquiler-local'))+'/mes o revender como local; no des por hecho el alquiler de vivienda.</p>';
-          }
-        }
-
-        // ================= IMPORTADOR DE ANUNCIOS v5 =================
-        function impNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-        function impNumEs(t){if(t==null)return null;let x=String(t).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');let n=parseFloat(x);return isFinite(n)?n:null;}
-        function impBuscar(texto,regex){const m=texto.match(regex);return m?m[1]:null;}
-        function estimarAlquilerHab(zona,habs,metros,alquilerEntero){
-          if(alquilerEntero&&habs>0)return{valor:Math.round(alquilerEntero/habs/5)*5,nota:'Del alquiler entero del anuncio, repartido entre habitaciones.'};
-          const z=impNorm(zona);let base=350;
-          if(/villaverde|usera|puente de vallecas|carabanchel|san cristobal/.test(z))base=430;
-          else if(/centro|malasana|chueca|lavapies|salamanca|chamberi|retiro|arganzuela|tetuan/.test(z))base=550;
-          else if(/madrid|getafe|leganes|alcorcon|fuenlabrada|mostoles/.test(z))base=420;
-          if(metros&&habs&&metros/habs<14)base-=30;
-          return{valor:base,nota:'Estimado por zona, sin comparables en vivo. Ajústalo con anuncios de habitaciones cercanas.'};
-        }
-        function extraerAnuncio(textoOriginal,url){
-          const texto=' '+String(textoOriginal||'')+' ';
-          const t=impNorm(texto);
-          const slug=impNorm(decodeURIComponent(String(url||'')).replace(/[-_/]+/g,' '));
-          const todo=t+' '+slug;
-          const d={};
-          const poner=(k,valor,estado,nota)=>{if(valor!==null&&valor!==undefined&&valor!==''&&!(typeof valor==='number'&&!isFinite(valor)))d[k]={valor,estado,nota:nota||''};};
-          // Tipo
-          if(/local comercial|local en venta|local a pie de calle|escaparate/.test(todo))poner('tipo','local','verde','El anuncio dice que es local.');
-          else if(/piso|vivienda|apartamento|atico|duplex|estudio/.test(todo))poner('tipo','piso','verde','El anuncio dice que es vivienda.');
-          // Precio: mayor importe en € razonable, evitando €/mes y €/m2
-          let precios=[...texto.matchAll(/(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d{4,7})\s*€(?!\s*\/)/g)].map(m=>impNumEs(m[1])).filter(n=>n>=15000&&n<=3000000);
-          if(!precios.length)precios=[...texto.matchAll(/precio[:\s]*(\d{1,3}(?:\.\d{3})+|\d{4,7})/gi)].map(m=>impNumEs(m[1])).filter(n=>n>=15000);
-          if(precios.length)poner('precio',Math.max(...precios),'verde','Precio pedido en el anuncio.');
-          // Metros
-          let metros=impNumEs(impBuscar(t,/(\d{2,4}(?:[.,]\d+)?)\s*m(?:2|²|\s*cuadrados)/));
-          if(metros&&metros>=20&&metros<=2000)poner('metros',Math.round(metros),'verde','Superficie del anuncio. Revisa si es útil o construida.');
-          // Habitaciones / baños
-          let habs=impNumEs(impBuscar(t,/(\d{1,2})\s*(?:hab\.|habitacion(?:es)?|dormitorios?|dorm\.)/));
-          if(habs&&habs>=1&&habs<=15)poner('habs',habs,'verde','Habitaciones del anuncio.');
-          let banos=impNumEs(impBuscar(t,/(\d{1,2})\s*(?:banos?|aseos?)/));
-          if(banos&&banos>=1&&banos<=10)poner('banos',banos,'verde','Baños del anuncio.');
-          // Planta
-          let planta=impBuscar(t,/planta\s*(\d{1,2})\s*[ªºa]?/)||impBuscar(t,/(\d{1,2})\s*[ªº]\s*(?:planta|piso)/);
-          if(!planta&&/\bplanta baja\b|\bbajo\b/.test(t))planta='baja';
-          if(!planta&&/entreplanta/.test(t))planta='entreplanta';
-          if(planta)poner('planta',String(planta),'verde','Planta del anuncio.');
-          // Zona: barrios/distritos conocidos o patrón "en X,"
-          const zonas=['Villaverde Alto','San Cristóbal','Butarque','Los Rosales','Los Ángeles','Villaverde','Usera','Carabanchel','Puente de Vallecas','Vallecas','Centro','Salamanca','Chamberí','Retiro','Arganzuela','Tetuán','Latina','Hortaleza','Getafe','Leganés','Alcorcón','Fuenlabrada','Móstoles','Madrid'];
-          const zonaHallada=zonas.find(z=>todo.includes(impNorm(z)));
-          if(zonaHallada)poner('zona',zonaHallada,'verde','Zona detectada en el anuncio/enlace.');
-          // Comunidad
-          let comunidad=impNumEs(impBuscar(t,/(?:gastos de comunidad|comunidad)[:\s]*(\d{1,4}(?:[.,]\d+)?)\s*€/));
-          if(comunidad&&comunidad>0&&comunidad<2000)poner('comunidadMes',Math.round(comunidad),'verde','Comunidad del anuncio, €/mes.');
-          // Alquiler entero si consta
-          let alquiler=impNumEs(impBuscar(t,/alquiler[:\s]*(\d{3,5}(?:\.\d{3})?)\s*€\s*\/?\s*mes/));
-          if(alquiler&&alquiler>=200&&alquiler<=10000)poner('alquilerEntero',alquiler,'verde','Alquiler entero que consta en el texto.');
-          // Estado / reforma estimada
-          if(/a reformar|para reformar|necesita reforma|reforma integral/.test(t))poner('reforma',d.metros?Math.round(d.metros.valor*600/1000)*1000:40000,'amarillo','Dice “a reformar”: estimado 600 €/m². Pide presupuesto real.');
-          else if(/reformado|recien reformado|buen estado|para entrar a vivir/.test(t))poner('reforma',5000,'amarillo','Dice reformado/buen estado: colchón pequeño de puesta a punto.');
-          // Certificado / año (informativos en nota de zona si aparecen)
-          const cert=impBuscar(t,/certificado energetico[:\s]*([a-g])\b/);
-          const ano=impBuscar(t,/(?:ano de construccion|construido en|ano)[:\s]*(19\d{2}|20[0-2]\d)/);
-          if(cert||ano)poner('extra',[cert?('Certificado '+cert.toUpperCase()):'',ano?('Año '+ano):''].filter(Boolean).join(' · '),'verde','Dato del anuncio, solo informativo.');
-          // Estimaciones / faltantes
-          if(!d.tipo)poner('tipo','piso','amarillo','No consta: se asume vivienda. Cámbialo si es local.');
-          if(!d.precio)d.precio={valor:'',estado:'rojo',nota:'Falta el precio. Escríbelo tú.'};
-          if(!d.metros)d.metros={valor:'',estado:'rojo',nota:'Faltan los metros. Escríbelos tú.'};
-          if(!d.habs){
-            if(d.metros&&d.metros.valor){poner('habs',Math.max(1,Math.min(8,Math.floor(d.metros.valor/16))),'amarillo','Estimadas por metros. Cuenta las reales / las que saldrán tras obra.');}
-            else d.habs={valor:'',estado:'rojo',nota:'Faltan habitaciones.'};
-          }
-          if(!d.banos)d.banos={valor:1,estado:'amarillo',nota:'No consta: se asume 1 baño.'};
-          if(!d.planta)d.planta={valor:'',estado:'rojo',nota:'No consta la planta. Importante en bajos/locales.'};
-          if(!d.zona)d.zona={valor:'',estado:'rojo',nota:'No consta la zona: afecta al alquiler estimado.'};
-          if(!d.comunidadMes){
-            const est=d.metros&&d.metros.valor?Math.round(d.metros.valor*0.9):60;
-            poner('comunidadMes',est,'amarillo','Estimada por metros. Pide el recibo real y si hay derramas.');
-          }
-          if(!d.reforma)poner('reforma',15000,'amarillo','No consta estado: reforma media orientativa. Ajústala tras verlo.');
-          const est=estimarAlquilerHab(d.zona.valor,Number(d.habs.valor)||0,Number(d.metros.valor)||0,d.alquilerEntero?d.alquilerEntero.valor:null);
-          poner('precioHab',est.valor,d.alquilerEntero?'amarillo':'amarillo',est.nota);
-          poner('objetivo',7,'amarillo','Rentabilidad neta objetivo para calcular el precio máximo. Cambiable.');
-          return d;
-        }
-        const IMP_CAMPOS=[
-          ['tipo','¿Qué es?','select',[['piso','🏠 Ya es vivienda'],['local','🏪 Local → piso']]],
-          ['precio','Precio que piden (€)','number'],['metros','Metros','number'],['habs','Habitaciones','number'],['banos','Baños','number'],
-          ['planta','Planta','text'],['zona','Zona / barrio','text'],['comunidadMes','Comunidad (€/mes)','number'],
-          ['reforma','Obra / reforma estimada (€)','number'],['precioHab','Alquiler por habitación (€/mes)','number'],
-          ['objetivo','Rentabilidad neta objetivo (%)','number'],['extra','Otros datos del anuncio','text']
-        ];
-        let impDatos=null;
-        function avisoImportacion(msg,ok){const a=document.getElementById('imp-aviso');a.textContent=msg;a.className='text-sm font-semibold '+(ok?'text-emerald-700':'text-rose-700');a.classList.remove('hidden');}
-        async function analizarImportacion(){
-          const url=document.getElementById('imp-url').value.trim();
-          let texto=document.getElementById('imp-texto').value.trim();
-          if(!url&&!texto){avisoImportacion('Pega el enlace o el texto del anuncio primero.',false);return;}
-          if(url&&!texto){
-            avisoImportacion('Intentando leer el enlace… si el portal lo bloquea, pega el texto del anuncio.',true);
-            try{
-              const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),6000);
-              const r=await fetch(url,{signal:ctrl.signal});
-              if(r.ok){const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');texto=(doc.body?doc.body.innerText:'').slice(0,20000);}
-            }catch(e){/* portal bloquea / CORS: se sigue con el slug */}
-          }
-          impDatos=extraerAnuncio(texto,url);
-          renderConfirmacionImportacion();
-          const rojos=Object.values(impDatos).filter(x=>x.estado==='rojo').length;
-          avisoImportacion(rojos?('Leído. Faltan '+rojos+' dato(s) en rojo: complétalos antes de calcular.'):'Leído. Revisa los amarillos estimados y pulsa “Usar estos datos”.',!rojos);
-        }
-        function ejemploImportacion(){
-          document.getElementById('imp-url').value='';
-          document.getElementById('imp-texto').value='Piso en venta en Villaverde, Madrid. 150.000 €. 70 m², 3 hab., 1 baño, planta 3ª. Gastos de comunidad: 45 €/mes. A reformar. Certificado energético E. Año de construcción 1975.';
-          analizarImportacion();
-        }
-        function renderConfirmacionImportacion(){
-          const cont=document.getElementById('imp-campos');cont.innerHTML='';
-          IMP_CAMPOS.forEach(([clave,etiqueta,tipo,opciones])=>{
-            const dato=impDatos[clave];if(!dato)return;
-            const div=document.createElement('div');div.className='imp-campo imp-'+dato.estado;
-            const lab=document.createElement('label');lab.textContent=(dato.estado==='verde'?'🟢 ':dato.estado==='amarillo'?'🟡 ':'🔴 ')+etiqueta;div.appendChild(lab);
-            let input;
-            if(tipo==='select'){input=document.createElement('select');opciones.forEach(([v,txt])=>{const o=document.createElement('option');o.value=v;o.textContent=txt;input.appendChild(o);});}
-            else{input=document.createElement('input');input.type=tipo;if(tipo==='number'){input.inputMode='decimal';input.step='any';}}
-            input.id='imp-campo-'+clave;input.value=dato.valor;
-            input.addEventListener('input',actualizarPrecioMaximoImportacion);
-            div.appendChild(input);
-            if(dato.nota){const p=document.createElement('p');p.className='imp-nota';p.textContent=dato.nota;div.appendChild(p);}
-            cont.appendChild(div);
-          });
-          document.getElementById('imp-confirmacion').classList.remove('hidden');
-          actualizarPrecioMaximoImportacion();
-        }
-        function impValor(clave){const e=document.getElementById('imp-campo-'+clave);return e?e.value:'';}
-        function impNumero(clave){return Math.max(0,parseEs(impValor(clave)));}
-        function precioMaximoImportacion(){
-          const habs=impNumero('habs'),precioHab=impNumero('precioHab'),reforma=impNumero('reforma'),comunidadMes=impNumero('comunidadMes'),objetivo=impNumero('objetivo')||7;
-          const alquilerAno=habs*precioHab*12*0.85; // ocupación normal 85 %
-          const gastosAno=comunidadMes*12+1800+1200+360+600+250+alquilerAno*0.05; // suministros, limpieza, internet, mantenimiento, seguro, reserva 5 %
-          const netoAno=alquilerAno-gastosAno;
-          // Inversión = precio + ITP 6 % + notaría 1 % + reforma. Neto/inversión = objetivo.
-          const maximo=objetivo>0?(netoAno/(objetivo/100)-reforma)/1.07:0;
-          return{maximo:Math.max(0,Math.round(maximo/1000)*1000),netoAno,alquilerAno};
-        }
-        function actualizarPrecioMaximoImportacion(){
-          const caja=document.getElementById('imp-precio-max');if(!caja)return;
-          const precio=impNumero('precio'),pm=precioMaximoImportacion();
-          if(!pm.maximo){caja.textContent='Precio máximo: con estos alquileres y gastos no sale rentabilidad neta positiva. Revisa habitaciones, alquiler y reforma.';return;}
-          const dif=precio-pm.maximo;
-          caja.innerHTML='<strong>Precio máximo ofertable</strong> para una rentabilidad neta del '+fmtPct(impNumero('objetivo')||7)+': <strong>'+fmtEUR(pm.maximo)+'</strong>. '+(precio?(dif>0?'Piden '+fmtEUR(dif)+' por encima: eso es lo que habría que negociar.':'Piden por debajo de tu máximo: hay margen sobre el papel.'):'')+'<br><span class="text-xs">Cuenta orientativa: ocupación 85 %, ITP 6 % + notaría 1 % de Madrid segunda mano, gastos típicos y reserva 5 %. No incluye hipoteca ni impuestos de la SL.</span>';
-        }
-        function aplicarImportacion(){
-          const precio=impNumero('precio'),metros=impNumero('metros'),habs=impNumero('habs');
-          if(!precio||!metros||!habs){avisoImportacion('Faltan precio, metros o habitaciones en rojo. Complétalos y vuelve a pulsar.',false);return;}
-          elegirTipo(impValor('tipo')==='local'?'local':'piso');
-          document.getElementById('q-precio').value=precio;
-          document.getElementById('q-metros').value=metros;
-          document.getElementById('q-habs').value=habs;
-          document.getElementById('q-precio-hab').value=impNumero('precioHab')||350;
-          document.getElementById('q-reforma').value=impNumero('reforma');
-          document.getElementById('q-hipoteca-pct').value=impValor('tipo')==='local'?65:80;
-          // Autocompletar impuestos y gastos típicos (sin alertas)
-          document.getElementById('sim-itp').value=Math.round(precio*0.06);
-          document.getElementById('sim-notaria').value=Math.max(900,Math.round(precio*0.01));
-          document.getElementById('sim-comunidad').value=Math.round(impNumero('comunidadMes')*12);
-          document.getElementById('sim-ibi').value=Math.max(150,Math.round(precio*0.003));
-          const setSiCero=(id,v)=>{const e=document.getElementById(id);if(e&&!(parseFloat(e.value)>0))e.value=v;};
-          setSiCero('sim-seguro-hogar',250);setSiCero('sim-suministros',1800);setSiCero('sim-limpieza-ano',1200);setSiCero('sim-internet-ano',360);setSiCero('sim-mantenimiento-ano',600);
-          if(!(parseFloat(document.getElementById('sim-reserva-pct').value)>0))document.getElementById('sim-reserva-pct').value=5;
-          const nombre=[impValor('tipo')==='local'?'Local':'Piso',impValor('zona'),metros+' m²',habs+' habs.'].filter(Boolean).join(' · ');
-          const simNombre=document.getElementById('sim-nombre');if(simNombre)simNombre.value=nombre;
-          syncQuick();
-          avisoImportacion('Datos aplicados abajo: mira el semáforo y el veredicto. ITP 6 % y notaría 1 % son de Madrid segunda mano; si es obra nueva/local nuevo puede ser IVA+AJD.',true);
-          document.getElementById('wizard').scrollIntoView({behavior:'smooth',block:'start'});
         }
 
         function sumarPartidasReforma(){
@@ -1237,12 +877,12 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             const sem=document.getElementById('sim-semaforo'); if(!sem) return;
             let estado, titulo, texto, clases;
             if(r.cfDespuesAno<=0 || r.ocupMin>90 || r.cashOnCash<3){ estado='🔴'; titulo='Rojo: así no compensa'; texto='O pierde dinero cada mes, o necesita casi todas las habitaciones siempre, o vuestro efectivo rinde poco. Negociad precio/reforma o buscad otro piso.'; clases='border-rose-300 bg-rose-50'; }
-            else if(r.cfDespuesAno>0 && r.cashOnCash>=8 && r.ocupMin<=75 && !(window.__tipoSim==='local' && document.getElementById('q-viabilidad') && document.getElementById('q-viabilidad').value!=='confirmada')){ estado='🟢'; titulo='Verde: compensa sobre el papel'; texto='Deja beneficio tras hipoteca, vuestro efectivo rinde bien y no necesita ocupación perfecta. Aun así, revisad reforma, comunidad y alquiler real de la zona.'; clases='border-emerald-300 bg-emerald-50'; }
+            else if(r.cfDespuesAno>0 && r.cashOnCash>=8 && r.ocupMin<=75){ estado='🟢'; titulo='Verde: compensa sobre el papel'; texto='Deja beneficio tras hipoteca, vuestro efectivo rinde bien y no necesita ocupación perfecta. Aun así, revisad reforma, comunidad y alquiler real de la zona.'; clases='border-emerald-300 bg-emerald-50'; }
             else { estado='🟠'; titulo='Ámbar: justo, miradlo con lupa'; texto='Puede salir, pero con poco margen. Probad ocupación más baja, interés +1 punto y reforma más cara antes de decidir.'; clases='border-amber-300 bg-amber-50'; }
             sem.className='tarjeta-relieve '+clases;
             sem.innerHTML='<div class="flex flex-col md:flex-row md:items-center gap-3"><div class="text-5xl">'+estado+'</div><div><h3 class="font-bold text-xl">'+titulo+'</h3><p class="text-sm mt-1">'+texto+'</p><p class="text-xs mt-2">Cash flow <strong>'+fmtEUR(r.cfDespuesAno/12)+'/mes</strong> · Cash on cash <strong>'+fmtPct(r.cashOnCash)+'</strong> · Ocupación mínima <strong>'+(isFinite(r.ocupMin)?fmtPct(r.ocupMin):'más del 100 %')+'</strong></p></div></div>';
             const entrada=Math.max(0,d['precio']-d['hipoteca']);
-            const extras=(d['muebles']||0)+(d['electrodomesticos']||0)+(d['otros-iniciales']||0)+(window.__tipoSim==='local'?((d['licencia-cambio']||0)+(d['obra-cambio']||0)):0);
+            const extras=(d['muebles']||0)+(d['electrodomesticos']||0)+(d['otros-iniciales']||0);
             document.getElementById('sim-banco-efectivo').innerHTML=
               filaNovato('🏦 Pone el banco (hipoteca)',fmtEUR(d['hipoteca']),false)+
               filaNovato('Entrada del piso (precio − hipoteca)',fmtEUR(entrada),false)+
@@ -1296,7 +936,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         function renderGuardadasSim(){
             const cont=document.getElementById('sim-guardadas'); if(!cont) return;
             const lista=leerGuardadasSim();
-            cont.innerHTML= lista.length ? lista.map(s=>'<div class="flex flex-wrap items-center gap-2 text-xs border border-slate-700 rounded-lg px-3 py-2"><label class="flex items-center gap-2 flex-1 min-w-40"><input type="checkbox" class="sim-comparar" value="'+(Number(s.id)||0)+'" onchange="renderComparativaSim()"> <span class="text-white font-semibold">'+escSim(s.nombre)+'</span></label><button onclick="cargarSimulacion('+(Number(s.id)||0)+')" class="bg-blue-600 text-white px-3 py-1 rounded cursor-pointer">Cargar</button><button onclick="borrarSimulacion('+(Number(s.id)||0)+')" class="bg-rose-600/20 text-rose-300 border border-rose-500/40 px-3 py-1 rounded cursor-pointer">Borrar</button></div>').join('')
+            cont.innerHTML= lista.length ? lista.map(s=>'<div class="flex flex-wrap items-center gap-2 text-xs border border-slate-700 rounded-lg px-3 py-2"><label class="flex items-center gap-2 flex-1 min-w-40"><input type="checkbox" class="sim-comparar" value="'+s.id+'" onchange="renderComparativaSim()"> <span class="text-white font-semibold">'+escSim(s.nombre)+'</span></label><button onclick="cargarSimulacion('+s.id+')" class="bg-blue-600 text-white px-3 py-1 rounded cursor-pointer">Cargar</button><button onclick="borrarSimulacion('+s.id+')" class="bg-rose-600/20 text-rose-300 border border-rose-500/40 px-3 py-1 rounded cursor-pointer">Borrar</button></div>').join('')
               : '<p class="text-xs text-slate-400">Todavía no hay simulaciones guardadas.</p>';
             renderComparativaSim();
         }
@@ -1308,41 +948,6 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             const filas=[['Inversión total',x=>fmtEUR(x.r.inversion)],['Alquiler / mes',x=>fmtEUR(x.r.alquilerMes)],['Rentabilidad bruta',x=>fmtPct(x.r.rentBruta)],['Rentabilidad neta',x=>fmtPct(x.r.rentNeta)],['Cash flow / mes',x=>fmtEUR(x.r.cfDespuesAno/12)],['Cash on cash',x=>fmtPct(x.r.cashOnCash)]];
             cont.innerHTML='<table class="sim-table w-full text-xs text-slate-200 mt-2"><thead><tr class="text-slate-400"><th>Concepto</th>'+sel.map(x=>'<th>'+escSim(x.nombre)+'</th>').join('')+'</tr></thead><tbody>'+
               filas.map(([n,f])=>'<tr class="border-t border-slate-700"><td>'+n+'</td>'+sel.map(x=>'<td>'+f(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-        }
-
-        // Ingresos coherentes en todas las pestañas: solo ocupadas, aplicando vacancia guardada
-        function vacanciaPiso(piso){
-            const v = Number(piso && piso.vacancia_pct !== undefined && piso.vacancia_pct !== null ? piso.vacancia_pct : 5);
-            return Math.min(100, Math.max(0, isFinite(v) ? v : 5));
-        }
-        function ingresosPisoMes(habs, piso){
-            const bruto = (habs || []).filter(h => h.inquilino_nombre && String(h.inquilino_nombre).trim() !== '')
-                .reduce((acc, h) => acc + (Number(h.renta_mensual) || 0), 0);
-            return bruto * (1 - vacanciaPiso(piso) / 100);
-        }
-        function interesPisoPct(piso){
-            let v = piso && piso.hipoteca_interes_pct;
-            if ((v === undefined || v === null) && piso && piso.id === pisoActivoId) {
-                const el = document.getElementById('inp-hipoteca-interes');
-                if (el && el.value !== '') v = parseFloat(el.value);
-            }
-            if (v === undefined || v === null || v === '') {
-                try { v = localStorage.getItem('mclhpr_interes_' + (piso && piso.id)); } catch(e) {}
-            }
-            v = parseFloat(v);
-            return isFinite(v) && v >= 0 ? v : 3;
-        }
-        // Gasto fiscal mensual: intereses (nunca la cuota entera) + amortización estimada del inmueble
-        function gastoFiscalPisoMes(piso){
-            const capital = Number(piso.hipoteca_capital) || 0;
-            const cuota = Number(piso.hipoteca_cuota_mes) || 0;
-            const interesesMes = Math.min(cuota || Infinity, capital * interesPisoPct(piso) / 100 / 12);
-            const amortizacionMes = (Number(piso.precio_compra) || 0) * 0.8 * 0.03 / 12;
-            const fijos = ((Number(piso.ibi_anual) || 0) / 12) + (Number(piso.comunidad_mes) || 0)
-                + ((Number(piso.seguro_anual) || 250) / 12) + (Number(piso.luz_mes) || 0)
-                + (Number(piso.agua_mes) || 0) + (Number(piso.gas_mes) || 0)
-                + (Number(piso.internet_mes) || 0) + (Number(piso.limpieza_mes) || 0);
-            return { interesesMes: isFinite(interesesMes) ? interesesMes : 0, amortizacionMes, fijos, total: fijos + (isFinite(interesesMes) ? interesesMes : 0) + amortizacionMes };
         }
 
         // ================= LÓGICA ACTIVOS Y SUPABASE =================
@@ -1460,15 +1065,14 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                 const pisoObj = listaPisos.find(p => p.id === m.piso_id);
                 const nombrePiso = pisoObj ? pisoObj.nombre : 'General SL';
 
-                const idSeguro = encodeURIComponent(String(m.id ?? ''));
                 tr.innerHTML = `
-                    <td class="py-3 px-4 font-mono text-xs text-slate-300">${escSim(m.fecha)}</td>
-                    <td class="py-3 px-4 text-xs text-slate-300">${escSim(nombrePiso)}</td>
-                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-md text-[10px] font-semibold ${esIngreso ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">${escSim(m.tipo)}</span></td>
-                    <td class="py-3 px-4 text-xs text-slate-300">${escSim(m.categoria)}</td>
-                    <td class="py-3 px-4 text-xs text-white font-medium">${escSim(m.concepto)}</td>
-                    <td class="py-3 px-4 text-right font-mono text-xs font-bold ${esIngreso ? 'text-emerald-400' : 'text-rose-400'}">${esIngreso ? '+' : '-'}${(Number(m.importe) || 0).toLocaleString()} €</td>
-                    <td class="py-3 px-4 text-center"><button onclick="eliminarMovimiento(decodeURIComponent('${idSeguro}'))" class="text-slate-500 hover:text-rose-400 text-xs cursor-pointer" title="Eliminar">🗑️</button></td>
+                    <td class="py-3 px-4 font-mono text-xs text-slate-300">${m.fecha}</td>
+                    <td class="py-3 px-4 text-xs text-slate-300">${nombrePiso}</td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-md text-[10px] font-semibold ${esIngreso ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">${m.tipo}</span></td>
+                    <td class="py-3 px-4 text-xs text-slate-300">${m.categoria}</td>
+                    <td class="py-3 px-4 text-xs text-white font-medium">${m.concepto}</td>
+                    <td class="py-3 px-4 text-right font-mono text-xs font-bold ${esIngreso ? 'text-emerald-400' : 'text-rose-400'}">${esIngreso ? '+' : '-'}${Number(m.importe).toLocaleString()} €</td>
+                    <td class="py-3 px-4 text-center"><button onclick="eliminarMovimiento('${m.id}')" class="text-slate-500 hover:text-rose-400 text-xs cursor-pointer" title="Eliminar">🗑️</button></td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -1602,8 +1206,6 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             document.getElementById('inp-gas').value = pisoActivo.gas_mes || 0;
             document.getElementById('inp-internet').value = pisoActivo.internet_mes || 0;
             document.getElementById('inp-limpieza').value = pisoActivo.limpieza_mes || 0;
-            document.getElementById('inp-vacancia').value = vacanciaPiso(pisoActivo);
-            document.getElementById('inp-hipoteca-interes').value = interesPisoPct(pisoActivo);
             renderizarHabitaciones();
         }
 
@@ -1620,13 +1222,6 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             pisoActivo.gas_mes = parseFloat(document.getElementById('inp-gas').value) || 0;
             pisoActivo.internet_mes = parseFloat(document.getElementById('inp-internet').value) || 0;
             pisoActivo.limpieza_mes = parseFloat(document.getElementById('inp-limpieza').value) || 0;
-            const vacEl = document.getElementById('inp-vacancia');
-            if (vacEl) pisoActivo.vacancia_pct = Math.min(100, Math.max(0, parseFloat(vacEl.value) || 0));
-            const intEl = document.getElementById('inp-hipoteca-interes');
-            if (intEl && intEl.value !== '') {
-                pisoActivo.hipoteca_interes_pct = Math.max(0, parseFloat(intEl.value) || 0);
-                try { localStorage.setItem('mclhpr_interes_' + pisoActivoId, String(pisoActivo.hipoteca_interes_pct)); } catch(e) {}
-            }
         }
 
         function renderizarHabitaciones() {
@@ -1637,9 +1232,9 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                 div.className = "bg-slate-900/60 border border-slate-700/60 p-3.5 rounded-xl space-y-3";
                 div.innerHTML = `
                     <div class="flex items-center justify-between gap-3">
-                        <input type="text" value="${escSim(hab.nombre)}" oninput="actualizarHabitacion(${index}, 'nombre', this.value)" class="bg-transparent text-white font-semibold text-sm w-full focus:outline-none border-b border-transparent focus:border-blue-500">
+                        <input type="text" value="${hab.nombre}" oninput="actualizarHabitacion(${index}, 'nombre', this.value)" class="bg-transparent text-white font-semibold text-sm w-full focus:outline-none border-b border-transparent focus:border-blue-500">
                         <div class="flex items-center gap-1">
-                            <input type="number" value="${Number(hab.renta_mensual) || 0}" oninput="actualizarHabitacion(${index}, 'renta_mensual', this.value)" class="bg-slate-800 text-white font-mono text-xs px-2 py-1.5 rounded-lg w-20 text-right border border-slate-700 focus:outline-none focus:border-blue-500">
+                            <input type="number" value="${hab.renta_mensual}" oninput="actualizarHabitacion(${index}, 'renta_mensual', this.value)" class="bg-slate-800 text-white font-mono text-xs px-2 py-1.5 rounded-lg w-20 text-right border border-slate-700 focus:outline-none focus:border-blue-500">
                             <span class="text-xs text-slate-400">€/m</span>
                             <button onclick="eliminarHabitacionUI(${index})" class="text-rose-400 hover:text-rose-300 p-1 text-xs cursor-pointer ml-1" title="Eliminar">✕</button>
                         </div>
@@ -1647,15 +1242,15 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800">
                         <div>
                             <label class="text-[10px] text-slate-400 block mb-0.5">Inquilino</label>
-                            <input type="text" value="${escSim(hab.inquilino_nombre || '')}" placeholder="Vacía / Nombre" oninput="actualizarHabitacion(${index}, 'inquilino_nombre', this.value)" class="bg-slate-800 border border-slate-700 text-white text-xs px-2.5 py-1.5 rounded w-full focus:outline-none focus:border-blue-500">
+                            <input type="text" value="${hab.inquilino_nombre || ''}" placeholder="Vacía / Nombre" oninput="actualizarHabitacion(${index}, 'inquilino_nombre', this.value)" class="bg-slate-800 border border-slate-700 text-white text-xs px-2.5 py-1.5 rounded w-full focus:outline-none focus:border-blue-500">
                         </div>
                         <div>
                             <label class="text-[10px] text-slate-400 block mb-0.5">Teléfono</label>
-                            <input type="text" value="${escSim(hab.inquilino_telefono || '')}" placeholder="Móvil completo" oninput="actualizarHabitacion(${index}, 'inquilino_telefono', this.value)" class="bg-slate-800 border border-slate-700 text-white font-mono text-xs px-2.5 py-1.5 rounded w-full focus:outline-none focus:border-blue-500">
+                            <input type="text" value="${hab.inquilino_telefono || ''}" placeholder="Móvil completo" oninput="actualizarHabitacion(${index}, 'inquilino_telefono', this.value)" class="bg-slate-800 border border-slate-700 text-white font-mono text-xs px-2.5 py-1.5 rounded w-full focus:outline-none focus:border-blue-500">
                         </div>
                         <div class="sm:col-span-2">
                             <label class="text-[10px] text-slate-400 block mb-0.5">Fin Contrato</label>
-                            <input type="date" value="${escSim(hab.fecha_fin_contrato || '')}" oninput="actualizarHabitacion(${index}, 'fecha_fin_contrato', this.value)" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-mono px-2 py-1.5 rounded w-full focus:outline-none focus:border-blue-500">
+                            <input type="date" value="${hab.fecha_fin_contrato || ''}" oninput="actualizarHabitacion(${index}, 'fecha_fin_contrato', this.value)" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-mono px-2 py-1.5 rounded w-full focus:outline-none focus:border-blue-500">
                         </div>
                     </div>
                 `;
@@ -1694,7 +1289,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
 
         function recalcular() {
             leerUIAModelo();
-            let totalIngresos = ingresosPisoMes(habitacionesActivas, pisoActivo);
+            let totalIngresos = habitacionesActivas.reduce((acc, h) => acc + (parseFloat(h.renta_mensual) || 0), 0);
             
             const ibiMensual = pisoActivo.ibi_anual / 12;
             const seguroMensual = (pisoActivo.seguro_anual || 250) / 12;
@@ -1706,12 +1301,10 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             const gastosCompra = (pisoActivo.precio_compra || 0) * ((pisoActivo.gastos_compra_pct || 11) / 100);
             const capitalInicial = ((pisoActivo.precio_compra || 0) - (pisoActivo.hipoteca_capital || 0)) + gastosCompra;
             const netOperatingIncome = (totalIngresos * 12) - (totalGastosFijos * 12);
-            const inversionTotal = (pisoActivo.precio_compra || 0) + gastosCompra;
-            const rentabilidadNeta = inversionTotal > 0 ? (netOperatingIncome / inversionTotal) * 100 : 0;
+            const rentabilidadNeta = (pisoActivo.precio_compra || 0) > 0 ? (netOperatingIncome / pisoActivo.precio_compra) * 100 : 0;
 
             document.getElementById('kpi-ingresos').innerHTML = `${totalIngresos.toLocaleString()} € <span class="text-xs font-normal text-slate-400">/mes</span>`;
-            const ocupadas = habitacionesActivas.filter(h => h.inquilino_nombre && String(h.inquilino_nombre).trim() !== '').length;
-            document.getElementById('kpi-habitaciones-count').innerText = `${ocupadas}/${habitacionesActivas.length} ocupadas · vacancia ${vacanciaPiso(pisoActivo)} %`;
+            document.getElementById('kpi-habitaciones-count').innerText = `${habitacionesActivas.length} habitaciones en alquiler`;
             document.getElementById('kpi-gastos').innerHTML = `${Math.round(totalGastosMensuales).toLocaleString()} € <span class="text-xs font-normal text-slate-400">/mes</span>`;
             document.getElementById('kpi-gastos-detalle').innerText = `Hipoteca (${pisoActivo.hipoteca_cuota_mes}€) + Fijos/Sum (${Math.round(totalGastosFijos)}€)`;
 
@@ -1725,8 +1318,8 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         }
 
         async function calcularFiscalidad() {
-            let ingresosMes = 0;
-            let gastosFiscalesMes = 0;
+            let ingresosOcupadasMes = 0;
+            let gastosMensualesSL = 0;
 
             for (let p of listaPisos) {
                 let habs = (p.id === pisoActivoId) ? habitacionesActivas : null;
@@ -1734,33 +1327,36 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                     let { data } = await supabaseClient.from('habitaciones').select('*').eq('piso_id', p.id);
                     habs = data || [];
                 }
-                const pisoCalc = (p.id === pisoActivoId) ? { ...p, ...pisoActivo } : p;
-                ingresosMes += ingresosPisoMes(habs, pisoCalc);
-                // Deducible: gastos fijos + intereses + amortización. La devolución de capital de la cuota NO es gasto.
-                gastosFiscalesMes += gastoFiscalPisoMes(pisoCalc).total;
+
+                habs.forEach(h => {
+                    if (h.inquilino_nombre && h.inquilino_nombre.trim() !== '') {
+                        ingresosOcupadasMes += Number(h.renta_mensual) || 0;
+                    }
+                });
+
+                let gFijos = (p.ibi_anual / 12) + (p.comunidad_mes || 0) + ((p.seguro_anual || 250) / 12) + (p.luz_mes || 0) + (p.agua_mes || 0) + (p.gas_mes || 0) + (p.internet_mes || 0) + (p.limpieza_mes || 0);
+                gastosMensualesSL += (p.hipoteca_cuota_mes || 0) + gFijos;
             }
 
-            const ingresosTrim = ingresosMes * 3;
-            const gastosTrim = gastosFiscalesMes * 3;
-            const beneficioTrim = ingresosTrim - gastosTrim; // puede ser negativo: no se oculta a cero
-            const basePositivaTrim = Math.max(0, beneficioTrim);
+            const ingresosTrim = ingresosOcupadasMes * 3;
+            const gastosTrim = gastosMensualesSL * 3;
+            const beneficioTrim = Math.max(0, ingresosTrim - gastosTrim);
 
-            document.getElementById('fiscal-ingresos-trim').innerText = `${Math.round(ingresosTrim).toLocaleString()} €`;
-            document.getElementById('fiscal-gastos-trim').innerText = `${Math.round(gastosTrim).toLocaleString()} €`;
-            document.getElementById('fiscal-beneficio-trim').innerText = `${Math.round(beneficioTrim).toLocaleString()} €`;
+            document.getElementById('fiscal-ingresos-trim').innerText = `${ingresosTrim.toLocaleString()} €`;
+            document.getElementById('fiscal-gastos-trim').innerText = `${gastosTrim.toLocaleString()} €`;
+            document.getElementById('fiscal-beneficio-trim').innerText = `${beneficioTrim.toLocaleString()} €`;
 
-            const realSociedades = Math.round(basePositivaTrim * 0.25);
-
+            const realSociedades = Math.round(beneficioTrim * 0.25);
+            
             const mod202 = modelosFiscales.find(m => m.id === '202' || m.codigo.includes('202'));
             if (mod202) {
                 mod202.realCalculado = realSociedades;
                 if (mod202.importe === 0) mod202.importe = realSociedades;
             }
-
+            
             const mod200 = modelosFiscales.find(m => m.id === '200' || m.codigo.includes('200'));
             if (mod200) {
-                // Anualizar un trimestre = x4 (antes x12: impuesto triplicado)
-                const realAnual = Math.round(basePositivaTrim * 4 * 0.25);
+                const realAnual = Math.round(beneficioTrim * 12 * 0.25);
                 mod200.realCalculado = realAnual;
                 if (mod200.importe === 0) mod200.importe = realAnual;
             }
@@ -1777,17 +1373,17 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                 tr.className = "hover:bg-slate-900/30 transition-colors";
                 tr.innerHTML = `
                     <td class="py-3 px-4 font-mono font-bold text-blue-400">
-                        <input type="text" value="${escSim(mod.codigo)}" oninput="actualizarModeloProp(${index}, 'codigo', this.value)" class="bg-slate-900 border border-slate-700 text-white font-mono px-2 py-1 rounded w-24 text-xs focus:outline-none focus:border-blue-500">
+                        <input type="text" value="${mod.codigo}" oninput="actualizarModeloProp(${index}, 'codigo', this.value)" class="bg-slate-900 border border-slate-700 text-white font-mono px-2 py-1 rounded w-24 text-xs focus:outline-none focus:border-blue-500">
                     </td>
                     <td class="py-3 px-4">
-                        <input type="text" value="${escSim(mod.desc)}" oninput="actualizarModeloProp(${index}, 'desc', this.value)" class="bg-slate-900 border border-slate-700 text-white px-2 py-1 rounded w-full text-xs focus:outline-none focus:border-blue-500">
-                        <span class="text-[10px] text-slate-400 font-mono block mt-1">Casillas: ${escSim(mod.casillas || 'N/A')}</span>
+                        <input type="text" value="${mod.desc}" oninput="actualizarModeloProp(${index}, 'desc', this.value)" class="bg-slate-900 border border-slate-700 text-white px-2 py-1 rounded w-full text-xs focus:outline-none focus:border-blue-500">
+                        <span class="text-[10px] text-slate-400 font-mono block mt-1">Casillas: ${mod.casillas || 'N/A'}</span>
                     </td>
                     <td class="py-3 px-4 text-right font-mono text-xs text-slate-300">
                         ${(mod.realCalculado || 0).toLocaleString()} €
                     </td>
                     <td class="py-3 px-4 text-right">
-                        <input type="number" value="${Number(mod.importe) || 0}" oninput="actualizarModeloProp(${index}, 'importe', parseFloat(this.value) || 0)" class="bg-slate-900 border border-slate-700 text-emerald-400 font-mono px-2 py-1 rounded w-28 text-right text-xs font-bold focus:outline-none focus:border-emerald-500">
+                        <input type="number" value="${mod.importe}" oninput="actualizarModeloProp(${index}, 'importe', parseFloat(this.value) || 0)" class="bg-slate-900 border border-slate-700 text-emerald-400 font-mono px-2 py-1 rounded w-28 text-right text-xs font-bold focus:outline-none focus:border-emerald-500">
                     </td>
                     <td class="py-3 px-4 text-center">
                         <select onchange="actualizarModeloProp(${index}, 'estado', this.value)" class="bg-slate-900 border border-slate-700 text-xs px-2 py-1 rounded focus:outline-none ${mod.estado === 'Presentado' ? 'text-emerald-400' : mod.estado === 'En Gestoría' ? 'text-blue-400' : 'text-amber-400'}">
@@ -1797,7 +1393,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                         </select>
                     </td>
                     <td class="py-3 px-4 text-center flex items-center justify-center gap-2">
-                        <button onclick="descargarModeloPDFPorIndice(${index})" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-2.5 py-1 rounded transition-all cursor-pointer" title="Descargar Guía PDF">📄 Guía PDF</button>
+                        <button onclick="descargarModeloPDF('${mod.codigo}', '${mod.desc}', ${mod.importe}, ${mod.realCalculado || 0}, '${mod.estado}', '${mod.plazo}', '${mod.casillas || ''}')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-2.5 py-1 rounded transition-all cursor-pointer" title="Descargar Guía PDF">📄 Guía PDF</button>
                         <button onclick="eliminarModeloFiscal(${index})" class="text-slate-500 hover:text-rose-400 text-xs p-1 cursor-pointer" title="Eliminar modelo">🗑️</button>
                     </td>
                 `;
@@ -1855,10 +1451,6 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             renderizarModelosFiscales();
         }
 
-        function descargarModeloPDFPorIndice(index) {
-            const mod = modelosFiscales[index]; if (!mod) return;
-            descargarModeloPDF(mod.codigo, mod.desc, Number(mod.importe) || 0, Number(mod.realCalculado) || 0, mod.estado, mod.plazo || 'A determinar', mod.casillas || '');
-        }
         function descargarModeloPDF(codigo, desc, importeEditable, realCalculado, estado, plazo, casillas) {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
@@ -1938,10 +1530,10 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
             for (let p of listaPisos) {
                 let habs = (p.id === pisoActivoId) ? habitacionesActivas : null;
                 if (!habs) {
-                    let { data } = await supabaseClient.from('habitaciones').select('renta_mensual, inquilino_nombre').eq('piso_id', p.id);
+                    let { data } = await supabaseClient.from('habitaciones').select('renta_mensual').eq('piso_id', p.id);
                     habs = data || [];
                 }
-                let ingPiso = ingresosPisoMes(habs || [], (p.id === pisoActivoId) ? { ...p, ...pisoActivo } : p);
+                let ingPiso = (habs || []).reduce((acc, h) => acc + (Number(h.renta_mensual) || 0), 0);
                 let gFijos = (p.ibi_anual / 12) + (p.comunidad_mes || 0) + ((p.seguro_anual || 250) / 12) + (p.luz_mes || 0) + (p.agua_mes || 0) + (p.gas_mes || 0) + (p.internet_mes || 0) + (p.limpieza_mes || 0);
                 let gTotalPiso = (p.hipoteca_cuota_mes || 0) + gFijos;
                 
@@ -1978,7 +1570,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         }
 
         function parseCashflowLocal() {
-            let totalIngresos = ingresosPisoMes(habitacionesActivas, pisoActivo);
+            let totalIngresos = habitacionesActivas.reduce((acc, h) => acc + (parseFloat(h.renta_mensual) || 0), 0);
             let ibiMensual = (pisoActivo.ibi_anual || 0) / 12;
             let seguroMensual = (pisoActivo.seguro_anual || 250) / 12;
             let sum = (pisoActivo.luz_mes || 0) + (pisoActivo.agua_mes || 0) + (pisoActivo.gas_mes || 0) + (pisoActivo.internet_mes || 0) + (pisoActivo.limpieza_mes || 0);
@@ -1989,443 +1581,106 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         async function guardarCambiosPiso() {
             leerUIAModelo();
             try {
-                const { hipoteca_interes_pct, ...pisoGuardar } = pisoActivo;
-                let { error: errPiso } = await supabaseClient.from('pisos').update(pisoGuardar).eq('id', pisoActivoId);
+                let { error: errPiso } = await supabaseClient.from('pisos').update(pisoActivo).eq('id', pisoActivoId);
                 if (errPiso) throw errPiso;
-                // Sin borrar primero: actualizar existentes, insertar nuevas y borrar solo las quitadas al final.
-                let { data: existentes, error: errEx } = await supabaseClient.from('habitaciones').select('id').eq('piso_id', pisoActivoId);
-                if (errEx) throw errEx;
-                const idsExistentes = new Set((existentes||[]).map(h=>String(h.id)));
-                const idsQueQuedan = new Set();
-                let avisoTelefono = false;
-                for (const h of habitacionesActivas) {
-                    const fila = { piso_id: pisoActivoId, nombre: h.nombre, renta_mensual: h.renta_mensual,
-                        inquilino_nombre: h.inquilino_nombre || '', inquilino_telefono: h.inquilino_telefono || '',
+
+                await supabaseClient.from('habitaciones').delete().eq('piso_id', pisoActivoId);
+                if (habitacionesActivas.length > 0) {
+                    const toInsert = habitacionesActivas.map(h => ({
+                        piso_id: pisoActivoId,
+                        nombre: h.nombre,
+                        renta_mensual: h.renta_mensual,
+                        inquilino_nombre: h.inquilino_nombre || '',
                         fecha_fin_contrato: h.fecha_fin_contrato || null,
-                        estado: (h.inquilino_nombre && h.inquilino_nombre.trim() !== '') ? 'Alquilada' : 'Disponible' };
-                    const guardarFila = async (f) => (h.id && idsExistentes.has(String(h.id)))
-                        ? supabaseClient.from('habitaciones').update(f).eq('id', h.id)
-                        : supabaseClient.from('habitaciones').insert([f]).select('id');
-                    let res = await guardarFila(fila);
-                    if (res.error && /inquilino_telefono|column/i.test(res.error.message||'')) {
-                        avisoTelefono = true;
-                        const { inquilino_telefono, ...sinTel } = fila;
-                        res = await guardarFila(sinTel);
-                    }
-                    if (res.error) throw res.error;
-                    if (h.id) idsQueQuedan.add(String(h.id));
-                    else if (res.data && res.data[0]) { h.id = res.data[0].id; idsQueQuedan.add(String(h.id)); }
+                        estado: (h.inquilino_nombre && h.inquilino_nombre.trim() !== '') ? 'Alquilada' : 'Disponible'
+                    }));
+                    let { error: errHabs } = await supabaseClient.from('habitaciones').insert(toInsert);
+                    if (errHabs) throw errHabs;
                 }
-                const aBorrar = [...idsExistentes].filter(id=>!idsQueQuedan.has(id));
-                if (aBorrar.length) {
-                    let { error: errDel } = await supabaseClient.from('habitaciones').delete().in('id', aBorrar);
-                    if (errDel) throw errDel;
-                }
-                alert("¡Inmueble y habitaciones guardados con éxito en la base de datos!" + (avisoTelefono ? "\nOjo: la tabla habitaciones no tiene columna inquilino_telefono, así que el teléfono no se ha guardado en Supabase." : ""));
+
+                alert("¡Inmueble y habitaciones guardados con éxito en la base de datos!");
             } catch (err) {
                 alert("Error al guardar: " + (err.message || err));
             }
         }
+    </script>
 
-        // ================= v6 OPORTUNIDADES =================
-        const V6_KEY='mclhpr_oportunidades_v6';
-        function v6Num(id){const e=document.getElementById(id);return e?parseEs(e.value):0;}
-        function v6Txt(id){const e=document.getElementById(id);return e?e.value.trim():'';}
-        function v6Leer(){try{return JSON.parse(localStorage.getItem(V6_KEY)||'[]');}catch(e){return[];}}
-        function v6GuardarLista(l){localStorage.setItem(V6_KEY,JSON.stringify(l));}
-        function v6PortalId(url){const u=String(url||'');const portal=/idealista/i.test(u)?'idealista':/fotocasa/i.test(u)?'fotocasa':/pisos\.com/i.test(u)?'pisos.com':u?'web':'';const m=u.match(/(?:inmueble|vivienda|local|piso|anuncio)[^\d]*(\d{5,})/i)||u.match(/(\d{7,})/);return{portal,id:m?m[1]:''};}
-        function v6Semaforo(r,tipo,viabilidad){const cocMin=v6Num('v6-verde-coc')||8,cfMin=v6Num('v6-verde-cf');if(r.cfDespuesAno<=0)return['🔴','Rojo'];if(r.cashOnCash>=cocMin&&r.cfDespuesAno/12>=cfMin&&!(tipo==='local'&&viabilidad!=='confirmada'))return['🟢','Verde'];return['🟠','Ámbar'];}
-        function v6DesdeImportador(){
-          const url=document.getElementById('imp-url')?document.getElementById('imp-url').value.trim():'';
-          if(url)document.getElementById('v6-url').value=url;
-          if(typeof impDatos!=='undefined'&&impDatos){
-            const zona=impValor('zona'),metros=impNumero('metros'),habs=impNumero('habs');
-            document.getElementById('v6-zona').value=zona||'';
-            if(metros)document.getElementById('v6-metros').value=metros;
-            document.getElementById('v6-nombre').value=[impValor('tipo')==='local'?'Local':'Piso',zona,metros?metros+' m²':'',habs?habs+' habs.':''].filter(Boolean).join(' · ');
-            const ph=impNumero('precioHab');
-            if(ph)document.getElementById('v6-aviso').textContent='Alquiler por habitación estimado: '+fmtEUR(ph*0.85)+' – '+fmtEUR(ph*1.15)+' (rango ±15 %, estimación). Revisa ascensor, exterior, altura/escaparate y salida de humos en el anuncio.';
-          }
-          renderV6();
-        }
-        async function v6OCR(input){
-          const f=input.files&&input.files[0];if(!f)return;
-          const aviso=document.getElementById('v6-aviso');aviso.textContent='Leyendo captura con OCR… puede tardar.';
-          try{
-            if(!window.Tesseract){await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});}
-            const res=await Tesseract.recognize(f,'spa');
-            document.getElementById('imp-texto').value=(res.data&&res.data.text)||'';
-            aviso.textContent='Captura leída. Revisa el texto en el importador y pulsa «Leer anuncio».';
-            cambiarPestana('activos');analizarImportacion();
-          }catch(e){aviso.textContent='No se pudo leer la captura. Pega el texto del anuncio a mano.';}
-          input.value='';
-        }
-        function v6GuardarOportunidad(){
-          calcularSimulador();
-          const d=simDatos(),url=v6Txt('v6-url'),pi=v6PortalId(url);
-          const lista=v6Leer();const hoy=new Date().toISOString().slice(0,10);
-          const existente=(pi.portal&&pi.id)?lista.find(o=>o.portal===pi.portal&&o.portalId===pi.id):null;
-          const datos={nombre:v6Txt('v6-nombre')||'Oportunidad '+(lista.length+1),zona:v6Txt('v6-zona'),metros:v6Num('v6-metros'),
-            estado:v6Txt('v6-estado')||'mirando',url,foto:v6Txt('v6-foto'),notas:v6Txt('v6-notas'),portal:pi.portal,portalId:pi.id,
-            tipo:window.__tipoSim||'piso',viabilidad:document.getElementById('q-viabilidad')?document.getElementById('q-viabilidad').value:'',datos:d,fechaAlta:hoy};
-          if(existente){
-            const anterior=existente.datos?existente.datos.precio:0;
-            existente.historial=existente.historial||[{fecha:existente.fechaAlta||hoy,precio:anterior}];
-            if(anterior!==d.precio)existente.historial.push({fecha:hoy,precio:d.precio});
-            Object.assign(existente,datos,{id:existente.id,fechaAlta:existente.fechaAlta||hoy,historial:existente.historial});
-            document.getElementById('v6-aviso').textContent='Ya existía ('+pi.portal+' '+pi.id+'): actualizada sin duplicar.'+(d.precio<anterior?' Bajada de precio: '+fmtEUR(anterior-d.precio)+'.':'');
-          }else{
-            lista.push({...datos,id:Date.now(),historial:[{fecha:hoy,precio:d.precio}]});
-            document.getElementById('v6-aviso').textContent='Oportunidad guardada en este dispositivo.';
-          }
-          v6GuardarLista(lista);renderV6();
-        }
-        function v6Borrar(id){if(!confirm('¿Borrar esta oportunidad guardada en este dispositivo?'))return;v6GuardarLista(v6Leer().filter(o=>o.id!==id));renderV6();}
-        function v6Estado(id,estado){const l=v6Leer();const o=l.find(x=>x.id===id);if(o){o.estado=estado;v6GuardarLista(l);renderV6();}}
-        function v6Cargar(id){const o=v6Leer().find(x=>x.id===id);if(!o)return;SIM_CAMPOS.forEach(c=>{const el=document.getElementById('sim-'+c);if(el&&o.datos[c]!==undefined)el.value=o.datos[c];});if(o.tipo)elegirTipo(o.tipo);calcularSimulador();cambiarPestana('simulador');}
-        function v6Filtradas(){
-          let l=v6Leer().map(o=>({...o,r:calcularDatosSim(o.datos)}));
-          const fe=v6Txt('v6-f-estado'),fz=impNorm(v6Txt('v6-f-zona'));
-          if(fe)l=l.filter(o=>o.estado===fe);if(fz)l=l.filter(o=>impNorm(o.zona+' '+o.nombre).includes(fz));
-          const orden=v6Txt('v6-orden')||'coc';
-          const clave={coc:o=>-o.r.cashOnCash,cf:o=>-o.r.cfDespuesAno,neta:o=>-o.r.rentNeta,propio:o=>o.r.dineroPropio,precio:o=>o.datos.precio,fecha:o=>-(o.id||0)};
-          return l.sort((a,b)=>(clave[orden]?clave[orden](a)-clave[orden](b):0));
-        }
-        function renderV6(){
-          if(!document.getElementById('v6-tarjetas'))return;
-          v6CheckLocal();
-          const lista=v6Filtradas();
-          const top=[...lista].filter(o=>o.estado!=='descartado').sort((a,b)=>b.r.cashOnCash-a.r.cashOnCash).slice(0,3);
-          document.getElementById('v6-top').innerHTML=top.length?'<strong>🏆 Top oportunidades:</strong> '+top.map((o,i)=>(i+1)+'. '+escSim(o.nombre)+' ('+fmtPct(o.r.cashOnCash)+' CoC)').join(' · '):'';
-          document.getElementById('v6-tarjetas').innerHTML=lista.length?lista.map(o=>{
-            const sem=v6Semaforo(o.r,o.tipo,o.viabilidad);
-            const hist=o.historial||[];const bajada=hist.length>1&&hist[hist.length-1].precio<hist[0].precio;
-            return '<div class="v6-card space-y-2 text-sm">'
-            +(o.foto?'<a href="'+escSim(o.url||o.foto)+'" target="_blank" rel="noopener"><img src="'+escSim(o.foto)+'" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:.8rem"></a>':'')
-            +'<div class="flex justify-between gap-2"><strong>'+escSim(o.nombre)+'</strong><span>'+sem[0]+' '+sem[1]+'</span></div>'
-            +'<p>'+fmtEUR(o.datos.precio)+' · '+escSim(o.zona||'sin zona')+' · '+(o.metros||'—')+' m²'+(o.metros?' · '+fmtEUR(o.datos.precio/o.metros)+'/m²':'')+' · '+o.datos.habitaciones+' habs.</p>'
-            +'<p>Cash flow <strong>'+fmtEUR(o.r.cfDespuesAno/12)+'/mes</strong> · Neta '+fmtPct(o.r.rentNeta)+' · CoC '+fmtPct(o.r.cashOnCash)+'<br>Dinero propio '+fmtEUR(o.r.dineroPropio)+' · Alta '+escSim(o.fechaAlta||'')+'</p>'
-            +(bajada?'<p class="font-bold text-emerald-700">📉 Bajó de '+fmtEUR(hist[0].precio)+' a '+fmtEUR(hist[hist.length-1].precio)+'</p>':'')
-            +(o.notas?'<p class="text-xs">'+escSim(o.notas)+'</p>':'')
-            +'<label class="flex gap-2 items-center"><input type="checkbox" class="v6-comp" value="'+o.id+'"> Comparar</label>'
-            +'<div class="flex flex-wrap gap-2"><select class="v6-in" style="width:auto" onchange="v6Estado('+o.id+',this.value)">'+['mirando','visita pedida','oferta hecha','descartado','comprado'].map(e=>'<option '+(o.estado===e?'selected':'')+'>'+e+'</option>').join('')+'</select>'
-            +'<button type="button" onclick="v6Cargar('+o.id+')" class="bg-blue-600 text-white font-bold px-3 py-2 rounded-xl cursor-pointer">Cargar</button>'
-            +(o.url?'<a href="'+escSim(o.url)+'" target="_blank" rel="noopener" class="bg-white border border-slate-300 font-bold px-3 py-2 rounded-xl">Anuncio ↗</a>':'')
-            +'<button type="button" onclick="v6Borrar('+o.id+')" class="bg-rose-600/20 text-rose-700 border border-rose-300 font-bold px-3 py-2 rounded-xl cursor-pointer">Borrar</button></div></div>';
-          }).join(''):'<p class="text-sm">Todavía no hay oportunidades. Importa un anuncio, calcula y pulsa «Guardar oportunidad».</p>';
-          v6Calculos();
-        }
-        function v6Seleccionadas(){const ids=[...document.querySelectorAll('.v6-comp:checked')].map(x=>Number(x.value)).slice(0,4);return v6Leer().filter(o=>ids.includes(o.id)).map(o=>({...o,r:calcularDatosSim(o.datos)}));}
-        function v6Comparar(){
-          const sel=v6Seleccionadas(),cont=document.getElementById('v6-comparativa');
-          if(sel.length<2){cont.innerHTML='<p class="text-sm">Marca 2 a 4 tarjetas para comparar.</p>';return[];}
-          const filas=[['Precio',o=>o.datos.precio,fmtEUR,0],['€/m²',o=>o.metros?o.datos.precio/o.metros:0,fmtEUR,0],['Inversión total',o=>o.r.inversion,fmtEUR,0],['Dinero propio',o=>o.r.dineroPropio,fmtEUR,0],['Alquiler/mes',o=>o.r.alquilerMes,fmtEUR,1],['Rent. neta',o=>o.r.rentNeta,fmtPct,1],['Cash flow/mes',o=>o.r.cfDespuesAno/12,fmtEUR,1],['Cash on cash',o=>o.r.cashOnCash,fmtPct,1],['Ocupación mínima',o=>isFinite(o.r.ocupMin)?o.r.ocupMin:999,fmtPct,0]];
-          cont.innerHTML='<table class="v6-tabla"><thead><tr><th>Concepto</th>'+sel.map(o=>'<th>'+escSim(o.nombre)+(o.url?' <a href="'+escSim(o.url)+'" target="_blank" rel="noopener">↗</a>':'')+'</th>').join('')+'</tr></thead><tbody>'
-            +filas.map(([n,f,fmt,mayor])=>{const vals=sel.map(f);const mejor=mayor?Math.max(...vals):Math.min(...vals);return '<tr><td>'+n+'</td>'+sel.map((o,i)=>'<td class="'+(vals[i]===mejor?'v6-mejor':'')+'">'+fmt(vals[i])+'</td>').join('')+'</tr>';}).join('')
-            +'</tbody></table><p class="text-xs">Verde: mejor de cada fila.</p>';
-          return sel;
-        }
-        function v6Descargar(nombre,contenido,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([contenido],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-        function v6ExportarCSV(){
-          const filas=[['nombre','zona','estado','precio','metros','habitaciones','cashflow_mes','rent_neta','cash_on_cash','dinero_propio','url','fecha_alta']];
-          v6Leer().forEach(o=>{const r=calcularDatosSim(o.datos);filas.push([o.nombre,o.zona,o.estado,o.datos.precio,o.metros,o.datos.habitaciones,Math.round(r.cfDespuesAno/12),r.rentNeta.toFixed(2),r.cashOnCash.toFixed(2),Math.round(r.dineroPropio),o.url,o.fechaAlta]);});
-          const movs=(typeof movimientosSociedad!=='undefined'?movimientosSociedad:[]);
-          filas.push([]);filas.push(['movimientos','fecha','tipo','categoria','concepto','importe']);
-          movs.forEach(m=>filas.push(['',m.fecha,m.tipo,m.categoria,m.concepto,m.importe]));
-          v6Descargar('mclhpr-oportunidades.csv','\ufeff'+filas.map(f=>f.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');
-        }
-        function v6BackupJSON(){v6Descargar('mclhpr-copia-v6.json',JSON.stringify({fecha:new Date().toISOString(),oportunidades:v6Leer(),simulaciones:leerGuardadasSim()},null,2),'application/json');}
-        function v6ComparativaPDF(){
-          const sel=v6Comparar();if(sel.length<2)return;
-          const {jsPDF}=window.jspdf;const doc=new jsPDF();let y=16;
-          doc.setFontSize(15);doc.text('MCLHPR.SL - Comparativa de oportunidades',14,y);y+=10;doc.setFontSize(10);
-          sel.forEach(o=>{doc.text(o.nombre+' | '+o.estado,14,y);y+=6;doc.text('Precio '+fmtEUR(o.datos.precio)+' | CF '+fmtEUR(o.r.cfDespuesAno/12)+'/mes | Neta '+fmtPct(o.r.rentNeta)+' | CoC '+fmtPct(o.r.cashOnCash)+' | Propio '+fmtEUR(o.r.dineroPropio),14,y);y+=6;if(o.url){doc.text(o.url.slice(0,110),14,y);y+=6;}y+=4;if(y>270){doc.addPage();y=16;}});
-          doc.save('mclhpr-comparativa.pdf');
-        }
-        function v6CCAA(){document.getElementById('v6-itp-pct').value=document.getElementById('v6-ccaa').value;}
-        function v6ObraNueva(){if(v6Txt('v6-obra-nueva')==='si')document.getElementById('v6-itp-pct').value=10;else v6CCAA();}
-        function v6AplicarCompra(){
-          const d=simDatos();let pct=v6Num('v6-itp-pct');if(v6Txt('v6-obra-nueva')==='si')pct=10+v6Num('v6-ajd-pct');
-          document.getElementById('sim-itp').value=Math.round(d.precio*pct/100);
-          document.getElementById('sim-colaboradora').value=Math.round(d.precio*v6Num('v6-agencia-pct')/100);
-          document.getElementById('sim-interes').value=(v6Num('v6-euribor')+v6Num('v6-diferencial')).toFixed(2);
-          calcularSimulador();renderV6();
-          document.getElementById('v6-compra-res').innerHTML='Aplicado: impuesto de compra <strong>'+fmtEUR(d.precio*pct/100)+'</strong> ('+fmtPct(pct)+'), agencia separada <strong>'+fmtEUR(d.precio*v6Num('v6-agencia-pct')/100)+'</strong>, interés euríbor+diferencial <strong>'+fmtPct(v6Num('v6-euribor')+v6Num('v6-diferencial'))+'</strong>. Estimación editable.';
-        }
-        function v6Flujos(d,anos){
-          const r0=calcularDatosSim(d);const flujos=[-r0.dineroPropio];let alq=r0.alquilerAno,gastos=r0.gastosAno;
-          for(let a=1;a<=anos;a++){if(a>1){alq*=1+v6Num('v6-crec-alq')/100;gastos*=1+v6Num('v6-crec-gastos')/100;}flujos.push(alq-gastos-r0.cuota*12);}
-          const valor=d.precio*Math.pow(1+d.revalorizacion/100,anos);
-          const pendiente=saldoHipoteca(d.hipoteca,d.interes,d['anos-hipoteca'],anos*12);
-          const comision=valor*v6Num('v6-comision-venta')/100;
-          const ganancia=Math.max(0,valor-comision-d.precio);
-          const impuesto=ganancia*v6Num('v6-imp-venta')/100+v6Num('v6-plusvalia');
-          const netoVenta=valor-comision-pendiente-impuesto;
-          flujos[anos]+=netoVenta;
-          return{flujos,valor,pendiente,comision,impuesto,netoVenta,r0};
-        }
-        function v6VAN(flujos,tasa){return flujos.reduce((a,f,i)=>a+f/Math.pow(1+tasa/100,i),0);}
-        function v6TIR(flujos){let lo=-90,hi=200;if(v6VAN(flujos,lo)*v6VAN(flujos,hi)>0)return NaN;for(let i=0;i<80;i++){const mid=(lo+hi)/2;if(v6VAN(flujos,lo)*v6VAN(flujos,mid)<=0)hi=mid;else lo=mid;}return (lo+hi)/2;}
-        function v6Calculos(){
-          const d=simDatos(),r=calcularDatosSim(d);
-          // Entero vs habitaciones
-          const enteroMes=v6Num('v6-alq-entero')*Math.min(100,v6Num('v6-ocup-entero'))/100;
-          const gastosEntero=r.gastosAno-v6Num('v6-gastos-habs');
-          const cfEntero=(enteroMes*12-gastosEntero-r.cuota*12)/12;
-          document.getElementById('v6-entero').innerHTML='<table class="v6-tabla"><thead><tr><th></th><th>Por habitaciones</th><th>Alquiler entero</th></tr></thead><tbody>'
-            +'<tr><td>Ingreso/mes</td><td>'+fmtEUR(r.alquilerMes)+'</td><td>'+fmtEUR(enteroMes)+'</td></tr>'
-            +'<tr><td>Gastos/año</td><td>'+fmtEUR(r.gastosAno)+'</td><td>'+fmtEUR(gastosEntero)+'</td></tr>'
-            +'<tr><td>Cash flow/mes</td><td><strong>'+fmtEUR(r.cfDespuesAno/12)+'</strong></td><td><strong>'+fmtEUR(cfEntero)+'</strong></td></tr></tbody></table>'
-            +'<p class="text-xs">Estimación: el entero suele gastar menos en suministros/limpieza, pero un impago lo para todo.</p>';
-          // Fiscal SL
-          const interesesAno=Math.min(r.cuota*12,d.hipoteca*d.interes/100);
-          const amort=d.precio*0.8*0.03+v6Num('v6-amort-mob');
-          const base=r.alquilerAno-r.gastosAno-interesesAno-amort;
-          const is=Math.max(0,base)*v6Num('v6-is-pct')/100;
-          const beneficioSL=base-is;
-          const trasDividendos=beneficioSL*(1-v6Num('v6-div-pct')/100);
-          const pf=base*(1-v6Num('v6-pf-pct')/100);
-          const ivaTrim=v6Txt('v6-hospedaje')==='si'?Math.max(0,r.alquilerAno/4*0.10-v6Num('v6-iva-sop')):0;
-          const ret111=v6Num('v6-ret-base')*v6Num('v6-ret-pct')/100;
-          window.__v6_303=ivaTrim;window.__v6_111=ret111;
-          document.getElementById('v6-fiscal').innerHTML=
-            '<p>Base estimada SL: alquiler '+fmtEUR(r.alquilerAno)+' − gastos '+fmtEUR(r.gastosAno)+' − intereses (no cuota) '+fmtEUR(interesesAno)+' − amortización inmueble+mobiliario '+fmtEUR(amort)+' = <strong>'+fmtEUR(base)+'</strong>'+(base<0?' (pérdida, no se oculta)':'')+'.</p>'
-            +'<p>Sociedades '+fmtPct(v6Num('v6-is-pct'))+': <strong>'+fmtEUR(is)+'</strong>. Queda en SL '+fmtEUR(beneficioSL)+'; si sale por dividendos ('+fmtPct(v6Num('v6-div-pct'))+'): '+fmtEUR(trasDividendos)+'. Persona física al tipo efectivo puesto: '+fmtEUR(pf)+'. Salario: tributa como trabajo y cotiza, pídelo a gestoría antes de decidir.</p>'
-            +'<p>Modelo 303 estimado/trimestre: <strong>'+fmtEUR(ivaTrim)+'</strong>'+(v6Txt('v6-hospedaje')==='si'?' (con servicios tipo hospedaje; revisar tipo y deducibles).':' (alquiler de vivienda normalmente exento; si hay servicios, cambia el selector).')+' Modelo 111: <strong>'+fmtEUR(ret111)+'</strong>.</p>';
-          // Salida
-          const filas=[3,5,10,15].map(anos=>{const f=v6Flujos(d,anos);const tir=v6TIR(f.flujos);const van=v6VAN(f.flujos,v6Num('v6-descuento'));
-            let acum=f.flujos[0],payback='—';for(let i=1;i<f.flujos.length;i++){acum+=f.flujos[i]/Math.pow(1+v6Num('v6-descuento')/100,i);if(acum>=0){payback=i+' años';break;}}
-            return '<tr><td>'+anos+' años</td><td>'+fmtEUR(f.valor)+'</td><td>'+fmtEUR(f.comision)+'</td><td>'+fmtEUR(f.pendiente)+'</td><td>'+fmtEUR(f.impuesto)+'</td><td>'+fmtEUR(f.netoVenta)+'</td><td>'+(isFinite(tir)?fmtPct(tir):'—')+'</td><td>'+fmtEUR(van)+'</td><td>'+payback+'</td></tr>';}).join('');
-          document.getElementById('v6-salida').innerHTML='<h4 class="font-bold">Venta neta, TIR, VAN y payback descontado</h4><table class="v6-tabla"><thead><tr><th>Salida</th><th>Valor</th><th>Comisión</th><th>Hipoteca pendiente</th><th>Impuestos venta</th><th>Neto venta</th><th>TIR propio</th><th>VAN</th><th>Payback desc.</th></tr></thead><tbody>'+filas+'</tbody></table><p class="text-xs">Flujos año a año con subidas editables. Plusvalía municipal: mete la estimación de tu ayuntamiento.</p>';
-          // Sensibilidad
-          const cambios=[['Precio compra','precio'],['Reforma','reforma'],['Ocupación','ocupacion'],['Precio habitación','precio-hab'],['Interés','interes']];
-          document.getElementById('v6-sensibilidad').innerHTML='<h4 class="font-bold">Sensibilidad: cash flow/mes si cambia una cosa</h4><table class="v6-tabla"><thead><tr><th>Cambio</th><th>−20%</th><th>−10%</th><th>Base</th><th>+10%</th><th>+20%</th></tr></thead><tbody>'
-            +cambios.map(([n,campo])=>'<tr><td>'+n+'</td>'+[0.8,0.9,1,1.1,1.2].map(f=>{const dd={...d};dd[campo]=campo==='ocupacion'?Math.min(100,d[campo]*f):d[campo]*f;if(campo==='precio')dd.hipoteca=d.hipoteca;return '<td>'+fmtEUR(calcularDatosSim(dd).cfDespuesAno/12)+'</td>';}).join('')+'</tr>').join('')
-            +'<tr><td>Interés +1 / +2 puntos</td><td colspan="2">'+fmtEUR(r.cfDespuesAno/12-(cuotaFrancesa(d.hipoteca,d.interes+1,d['anos-hipoteca'])-r.cuota))+'</td><td>'+fmtEUR(r.cfDespuesAno/12)+'</td><td colspan="2">'+fmtEUR(r.cfDespuesAno/12-(cuotaFrancesa(d.hipoteca,d.interes+2,d['anos-hipoteca'])-r.cuota))+'</td></tr>'
-            +'</tbody></table>';
-          const masHab=calcularDatosSim({...d,habitaciones:d.habitaciones+1});
-          document.getElementById('v6-marginal').innerHTML='<strong>Retorno marginal:</strong> una habitación más, sin obra extra, sumaría unos <strong>'+fmtEUR((masHab.cfDespuesAno-r.cfDespuesAno)/12)+'/mes</strong>. Un baño más solo compensa si sube el alquiler o la ocupación: mete ese alquiler mayor en el simulador y compara.';
-          // Local plan B
-          const checks=document.querySelectorAll('.v6-check-local:checked').length;
-          const viab=document.getElementById('q-viabilidad')?document.getElementById('q-viabilidad').value:'';
-          const perdidaMax=r.dineroPropio-Math.max(0,v6Num('v6-reventa-local')-saldoHipoteca(d.hipoteca,d.interes,d['anos-hipoteca'],v6Num('v6-plazo-licencia')));
-          document.getElementById('v6-local-res').innerHTML='<p>Checklist local: <strong>'+checks+'/10</strong>. Viabilidad: <strong>'+escSim(viab||'sin marcar')+'</strong>. Sin viabilidad confirmada, el semáforo nunca es verde.</p>'
-            +'<p>Plan B si deniegan: alquilar como local '+fmtEUR(v6Num('v6-alq-local'))+'/mes o revender como local por '+fmtEUR(v6Num('v6-reventa-local'))+'. Pérdida máxima estimada frente al efectivo puesto: <strong>'+fmtEUR(Math.max(0,perdidaMax))+'</strong> (sin contar gastos de venta). Plazo licencia puesto: '+v6Num('v6-plazo-licencia')+' meses sin ingresos de vivienda.</p>';
-          // Extras
-          const hoy=new Date();const alertas=[];
-          v6Leer().forEach(o=>{const h=o.historial||[];if(h.length>1&&h[h.length-1].precio<h[h.length-2].precio)alertas.push('📉 '+o.nombre+' bajó a '+fmtEUR(h[h.length-1].precio));});
-          (typeof habitacionesActivas!=='undefined'?habitacionesActivas:[]).forEach(h=>{if(h.fecha_fin_contrato){const dias=Math.round((new Date(h.fecha_fin_contrato)-hoy)/86400000);if(dias>=0&&dias<=90)alertas.push('📅 Contrato '+escSim(h.nombre||'habitación')+' vence en '+dias+' días');}});
-          [['v6-fecha-revision','Revisión alquiler'],['v6-fecha-seguro','Seguro'],['v6-fecha-ibi','IBI/impuestos']].forEach(([id,n])=>{const v=v6Txt(id);if(v){const dias=Math.round((new Date(v)-hoy)/86400000);if(dias<=60)alertas.push('⏰ '+n+': '+dias+' días');}});
-          const movs=(typeof movimientosSociedad!=='undefined'?movimientosSociedad:[]);
-          const ingMov=movs.filter(m=>m.tipo==='Ingreso').reduce((a,m)=>a+(Number(m.importe)||0),0);
-          const gasMov=movs.filter(m=>m.tipo!=='Ingreso').reduce((a,m)=>a+(Number(m.importe)||0),0);
-          const faltaFondo=Math.max(0,v6Num('v6-fondo')-v6Num('v6-reserva-actual'));
-          const excedente=Math.max(0,r.cfDespuesAno/12-faltaFondo/12);
-          const ahorroInteres=v6Num('v6-amort-ant')*d.interes/100;
-          const reinv=v6Num('v6-amort-ant')*v6Num('v6-reinvertir')/100;
-          document.getElementById('v6-extras').innerHTML=
-            '<p><strong>Alertas:</strong> '+(alertas.length?alertas.join(' · '):'sin alertas próximas con los datos puestos.')+'</p>'
-            +'<p><strong>Registro real (contabilidad):</strong> ingresos registrados '+fmtEUR(ingMov)+' · gastos '+fmtEUR(gasMov)+'. Úsalo para corregir ocupación, impagos y gastos estimados.</p>'
-            +'<p><strong>Fondo de reserva:</strong> faltan '+fmtEUR(faltaFondo)+' para el mínimo. Repartiendo solo el excedente, este mes saldrían unos <strong>'+fmtEUR(excedente)+'</strong> entre socios.</p>'
-            +'<p><strong>Amortizar o reinvertir:</strong> amortizar '+fmtEUR(v6Num('v6-amort-ant'))+' ahorra unos '+fmtEUR(ahorroInteres)+'/año de intereses al principio; reinvertir al '+fmtPct(v6Num('v6-reinvertir'))+' daría '+fmtEUR(reinv)+'/año si se cumple. Amortizar es seguro; reinvertir, no.</p>';
-        }
-        function v6PasarModelos(){
-          v6Calculos();
-          const m303=modelosFiscales.find(m=>m.id==='303');if(m303){m303.realCalculado=Math.round(window.__v6_303||0);m303.importe=m303.realCalculado;}
-          const m111=modelosFiscales.find(m=>m.id==='111');if(m111){m111.realCalculado=Math.round(window.__v6_111||0);m111.importe=m111.realCalculado;}
-          renderizarModelosFiscales();alert('Modelos 303 y 111 actualizados en la pestaña Impuestos con la estimación v6. Revísalos con gestoría.');
-        }
-        function v6CheckLocal(){
-          const cont=document.getElementById('v6-check-local');if(!cont||cont.children.length)return;
-          const items=['Altura libre suficiente','Luz natural','Ventilación','Patio / salida humos','Accesibilidad','Superficie mínima','Estatutos comunidad','Uso permitido / RESIDE','División o agrupación fincas','Financiación como local'];
-          cont.innerHTML=items.map((t,i)=>'<label class="flex gap-2 items-center bg-white border border-slate-200 rounded-xl px-3 py-2"><input type="checkbox" class="v6-check-local" onchange="renderV6()"> '+t+'</label>').join('');
-        }
-
-
-        // ================= v7 COMPARADOR SIMPLE =================
-        function c7Num(id){const e=document.getElementById(id);return e?Math.max(0,parseEs(e.value)):0;}
-        function c7Txt(id){const e=document.getElementById(id);return e?e.value.trim():'';}
-        function c7Aviso(msg,ok){const a=document.getElementById('c7-aviso');a.textContent=msg;a.className='text-sm font-semibold '+(ok?'text-emerald-700':'text-rose-700');}
-        function v7Semaforo(r,tipo){
-          if(r.cfDespuesAno<=0)return['🔴','No sale: cash flow negativo'];
-          if(r.cashOnCash>=8&&r.cfDespuesAno/12>=200&&tipo!=='local')return['🟢','Vale la pena mirarlo'];
-          return['🟠','Justito: negocia o revisa datos'];
-        }
-        function v7Datos(){
-          const precio=c7Num('c7-precio'),tipo=c7Txt('c7-tipo')||'piso';
-          const d={};SIM_CAMPOS.forEach(c=>d[c]=0);
-          Object.assign(d,{
-            'precio':precio,'reforma':c7Num('c7-reforma'),
-            'itp':Math.round(precio*0.06),'notaria':Math.max(900,Math.round(precio*0.01)),
-            'habitaciones':c7Num('c7-habs'),'precio-hab':c7Num('c7-preciohab'),
-            'ocupacion':85,'vacancia-meses':1,
-            'comunidad':Math.round(c7Num('c7-comunidad')*12),
-            'ibi':Math.max(150,Math.round(precio*0.003)),'seguro-hogar':250,
-            'suministros':1800,'limpieza-ano':1200,'internet-ano':360,'mantenimiento-ano':600,
-            'reserva-pct':5,'gestion-pct':0,
-            'hipoteca':Math.round(precio*(tipo==='local'?0.65:0.80)),
-            'interes':3.2,'anos-hipoteca':25,'pct-gis':33.33,'pct-gonzalo':33.33,'pct-fran':33.34
-          });
-          return d;
-        }
-        function v7ResumenHTML(r,tipo){
-          const sem=v7Semaforo(r,tipo);
-          return '<div class="flex flex-wrap justify-between gap-2 items-center"><span class="c7-big">'+sem[0]+' '+sem[1]+'</span></div>'
-            +'<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2 text-center">'
-            +'<div>Cash flow<br><span class="c7-big">'+fmtEUR(r.cfDespuesAno/12)+'</span>/mes</div>'
-            +'<div>Rentabilidad neta<br><span class="c7-big">'+fmtPct(r.rentNeta)+'</span></div>'
-            +'<div>Del efectivo (CoC)<br><span class="c7-big">'+fmtPct(r.cashOnCash)+'</span></div>'
-            +'<div>Dinero propio<br><span class="c7-big">'+fmtEUR(r.dineroPropio)+'</span></div></div>'
-            +'<p class="text-xs mt-1">Inversión total '+fmtEUR(r.inversion)+' · Alquiler estimado '+fmtEUR(r.alquilerMes)+'/mes · Cuota hipoteca '+fmtEUR(r.cuota)+'/mes</p>';
-        }
-        function v7Preview(){
-          const caja=document.getElementById('c7-preview');if(!caja)return;
-          const d=v7Datos();
-          if(!d.precio||!d.habitaciones||!d['precio-hab']){caja.innerHTML='<strong>Falta precio, habitaciones o alquiler por habitación.</strong> Complétalo arriba y el análisis sale solo.';return;}
-          caja.innerHTML=v7ResumenHTML(calcularDatosSim(d),c7Txt('c7-tipo'));
-        }
-        async function v7Analizar(){
-          const url=c7Txt('c7-url');let texto=c7Txt('c7-texto');
-          if(!url&&!texto){c7Aviso('Pega primero el enlace o el texto del anuncio.',false);return;}
-          if(url&&!texto){
-            c7Aviso('Intentando leer el enlace… si el portal lo bloquea, pega el texto del anuncio.',true);
-            try{
-              const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),6000);
-              const r=await fetch(url,{signal:ctrl.signal});
-              if(r.ok){const h=await r.text();const doc=new DOMParser().parseFromString(h,'text/html');
-                texto=(doc.body?doc.body.innerText:'').slice(0,20000);
-                const og=doc.querySelector('meta[property="og:image"]');
-                if(og&&og.content&&!c7Txt('c7-foto')){document.getElementById('c7-foto').value=og.content;v7FotoPreview();}
-              }
-            }catch(e){/* portal bloquea / CORS: se lee lo que diga la dirección */}
-          }
-          const d=extraerAnuncio(texto,url);
-          const val=k=>(d[k]&&d[k].valor!==''&&d[k].valor!==undefined)?d[k].valor:'';
-          document.getElementById('c7-tipo').value=val('tipo')==='local'?'local':'piso';
-          document.getElementById('c7-precio').value=val('precio');
-          document.getElementById('c7-metros').value=val('metros');
-          document.getElementById('c7-habs').value=val('habs');
-          document.getElementById('c7-preciohab').value=val('precioHab');
-          document.getElementById('c7-reforma').value=val('reforma');
-          document.getElementById('c7-comunidad').value=val('comunidadMes');
-          document.getElementById('c7-zona').value=val('zona');
-          document.getElementById('c7-nombre').value=[val('tipo')==='local'?'Local':'Piso',val('zona'),val('metros')?val('metros')+' m²':'',val('habs')?val('habs')+' habs.':''].filter(Boolean).join(' · ');
-          if(!c7Txt('c7-foto')){
-            const img=String(texto).match(/https?:\/\/[^\s"'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"'<>]*)?/i);
-            if(img){document.getElementById('c7-foto').value=img[0];v7FotoPreview();}
-          }
-          document.getElementById('c7-form').classList.remove('hidden');
-          v7Preview();
-          const faltan=[!val('precio')&&'precio',!val('metros')&&'metros',!val('habs')&&'habitaciones'].filter(Boolean);
-          c7Aviso(faltan.length?('Leído a medias (el portal puede bloquear el enlace): falta '+faltan.join(', ')+'. Escríbelo arriba o pega el texto del anuncio y vuelve a analizar.')
-                                :'Leído. Revisa los datos, mira el semáforo y pulsa «Guardar en el comparador».',!faltan.length);
-          document.getElementById('c7-form').scrollIntoView({behavior:'smooth',block:'start'});
-        }
-        function v7Ejemplo(){
-          document.getElementById('c7-url').value='';
-          document.getElementById('c7-texto').value='Piso en venta en Villaverde, Madrid. 150.000 €. 70 m², 3 hab., 1 baño, planta 3ª. Gastos de comunidad: 45 €/mes. A reformar. Certificado energético E. Año de construcción 1975.';
-          v7Analizar();
-        }
-        function v7Manual(){
-          document.getElementById('c7-form').classList.remove('hidden');v7Preview();
-          document.getElementById('c7-precio').focus();
-        }
-        function v7FotoPreview(){
-          const img=document.getElementById('c7-foto-img'),u=c7Txt('c7-foto');
-          if(u){img.src=u;img.classList.remove('hidden');}else img.classList.add('hidden');
-        }
-        function v7FotoSubida(input){
-          const f=input.files&&input.files[0];if(!f)return;
-          const lector=new FileReader();
-          lector.onload=()=>{
-            const im=new Image();
-            im.onload=()=>{
-              const esc=Math.min(1,900/im.width),cv=document.createElement('canvas');
-              cv.width=Math.round(im.width*esc);cv.height=Math.round(im.height*esc);
-              cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-              document.getElementById('c7-foto').value=cv.toDataURL('image/jpeg',0.72);
-              v7FotoPreview();c7Aviso('Foto puesta. Se guardará con el piso en este dispositivo.',true);
-            };
-            im.src=lector.result;
-          };
-          lector.readAsDataURL(f);input.value='';
-        }
-        function v7Guardar(){
-          const d=v7Datos();
-          if(!d.precio||!d.habitaciones||!d['precio-hab']){c7Aviso('Falta precio, habitaciones o alquiler por habitación: sin eso no se puede analizar.',false);return;}
-          const url=c7Txt('c7-url'),pi=v6PortalId(url),lista=v6Leer(),hoy=new Date().toISOString().slice(0,10);
-          const datos={nombre:c7Txt('c7-nombre')||'Piso '+(lista.length+1),zona:c7Txt('c7-zona'),metros:c7Num('c7-metros'),
-            estado:'mirando',url,foto:c7Txt('c7-foto'),notas:'',portal:pi.portal,portalId:pi.id,
-            tipo:c7Txt('c7-tipo')||'piso',viabilidad:'',datos:d,fechaAlta:hoy};
-          const existente=(pi.portal&&pi.id)?lista.find(o=>o.portal===pi.portal&&o.portalId===pi.id):null;
-          if(existente){
-            const anterior=existente.datos?existente.datos.precio:0;
-            existente.historial=existente.historial||[{fecha:existente.fechaAlta||hoy,precio:anterior}];
-            if(anterior!==d.precio)existente.historial.push({fecha:hoy,precio:d.precio});
-            Object.assign(existente,datos,{id:existente.id,fechaAlta:existente.fechaAlta||hoy,historial:existente.historial});
-            c7Aviso('Ese anuncio ya estaba: actualizado sin duplicar.'+(d.precio<anterior?' Bajó '+fmtEUR(anterior-d.precio)+'.':''),true);
-          }else{
-            lista.push({...datos,id:Date.now(),historial:[{fecha:hoy,precio:d.precio}]});
-            c7Aviso('Guardado en el comparador, abajo del todo.',true);
-          }
-          try{v6GuardarLista(lista);}catch(e){c7Aviso('No cupo en el dispositivo (foto muy grande). Prueba con enlace de foto en vez de subirla.',false);return;}
-          renderV6();
-          document.getElementById('c7-lista').scrollIntoView({behavior:'smooth',block:'start'});
-        }
-        function v7Lista(){
-          const orden=c7Txt('c7-orden')||'coc';
-          const clave={coc:o=>-o.r.cashOnCash,cf:o=>-o.r.cfDespuesAno,neta:o=>-o.r.rentNeta,propio:o=>o.r.dineroPropio,precio:o=>o.datos.precio};
-          return v6Leer().map(o=>({...o,r:calcularDatosSim(o.datos)})).sort((a,b)=>(clave[orden]||clave.coc)(a)-(clave[orden]||clave.coc)(b));
-        }
-        function renderV6(){
-          const cont=document.getElementById('c7-lista');if(!cont)return;
-          const lista=v7Lista();
-          cont.innerHTML=lista.length?lista.map((o,i)=>{
-            const sem=v7Semaforo(o.r,o.tipo);
-            const hist=o.historial||[],bajada=hist.length>1&&hist[hist.length-1].precio<hist[0].precio;
-            return '<div class="c7-card space-y-2">'
-            +(o.foto?'<a href="'+escSim(o.url||o.foto)+'" target="_blank" rel="noopener"><img src="'+escSim(o.foto)+'" alt="" style="width:100%;height:190px;object-fit:cover;border-radius:.9rem"></a>'
-                    :'<div style="height:90px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;background:#eef4ff;border-radius:.9rem">'+(o.tipo==='local'?'🏪':'🏠')+'</div>')
-            +'<div class="flex justify-between gap-2"><strong>'+(i+1)+'. '+escSim(o.nombre)+'</strong><span title="'+escSim(sem[1])+'">'+sem[0]+'</span></div>'
-            +'<p class="text-sm">'+fmtEUR(o.datos.precio)+(o.metros?' · '+o.metros+' m² · '+fmtEUR(o.datos.precio/o.metros)+'/m²':'')+' · '+o.datos.habitaciones+' habs.'+(o.zona?' · '+escSim(o.zona):'')+'</p>'
-            +'<p class="text-sm">Cash flow <strong>'+fmtEUR(o.r.cfDespuesAno/12)+'/mes</strong> · Neta <strong>'+fmtPct(o.r.rentNeta)+'</strong> · Efectivo <strong>'+fmtPct(o.r.cashOnCash)+'</strong><br>Dinero propio '+fmtEUR(o.r.dineroPropio)+' entre los tres: '+fmtEUR(o.r.dineroPropio/3)+' cada uno</p>'
-            +(bajada?'<p class="font-bold text-emerald-700 text-sm">📉 Bajó de '+fmtEUR(hist[0].precio)+' a '+fmtEUR(hist[hist.length-1].precio)+'</p>':'')
-            +'<label class="flex gap-2 items-center font-bold"><input type="checkbox" class="c7-comp" value="'+o.id+'" onchange="v7Comparar()"> Comparar</label>'
-            +'<div class="flex flex-wrap gap-2">'
-            +(o.url?'<a href="'+escSim(o.url)+'" target="_blank" rel="noopener" class="bg-blue-600 text-white font-bold px-3 py-2 rounded-xl">Ver anuncio y fotos ↗</a>':'')
-            +'<button type="button" onclick="v6Cargar('+o.id+')" class="bg-white border border-slate-300 font-bold px-3 py-2 rounded-xl cursor-pointer">Cálculo fino</button>'
-            +'<button type="button" onclick="v6Borrar('+o.id+')" class="bg-rose-600/20 text-rose-700 border border-rose-300 font-bold px-3 py-2 rounded-xl cursor-pointer">Borrar</button>'
-            +'</div></div>';
-          }).join('')
-          :'<p class="text-slate-400">Todavía no hay pisos. Pega un enlace arriba, pulsa «Analizar piso» y guárdalo: aquí saldrán ordenados del mejor al peor.</p>';
-          v7Comparar();
-        }
-        function v7Comparar(){
-          const caja=document.getElementById('c7-comparativa');if(!caja)return;
-          const ids=[...document.querySelectorAll('.c7-comp:checked')].map(x=>Number(x.value));
-          const sel=v7Lista().filter(o=>ids.includes(o.id));
-          if(sel.length<2){caja.innerHTML=sel.length?'<p class="text-sm font-semibold">Marca otro piso más y sale la comparativa.</p>':'';return;}
-          if(sel.length>4){caja.innerHTML='<p class="text-sm font-semibold text-rose-700">Máximo 4 pisos a la vez: desmarca alguno.</p>';return;}
-          const filas=[
-            ['Precio',o=>o.datos.precio,v=>fmtEUR(v),-1],
-            ['€/m²',o=>o.metros?o.datos.precio/o.metros:0,v=>v?fmtEUR(v):'—',-1],
-            ['Inversión total',o=>o.r.inversion,v=>fmtEUR(v),-1],
-            ['Dinero propio',o=>o.r.dineroPropio,v=>fmtEUR(v),-1],
-            ['Alquiler estimado /mes',o=>o.r.alquilerMes,v=>fmtEUR(v),1],
-            ['Cash flow /mes',o=>o.r.cfDespuesAno/12,v=>fmtEUR(v),1],
-            ['Rentabilidad neta',o=>o.r.rentNeta,v=>fmtPct(v),1],
-            ['Rentabilidad del efectivo',o=>o.r.cashOnCash,v=>fmtPct(v),1]
-          ];
-          caja.innerHTML='<h4 class="font-black text-lg mt-2">⚖️ Comparativa (verde = mejor de la fila)</h4><div style="overflow-x:auto"><table class="c7-tabla"><tr><th></th>'
-            +sel.map(o=>'<th>'+v7Semaforo(o.r,o.tipo)[0]+' '+escSim(o.nombre)+(o.foto?'<br><img src="'+escSim(o.foto)+'" style="width:120px;height:75px;object-fit:cover;border-radius:.6rem">':'')+'</th>').join('')+'</tr>'
-            +filas.map(([nombre,fn,fmt,dir])=>{
-                const vals=sel.map(fn),validos=vals.filter(v=>v>0);
-                const mejor=validos.length?(dir>0?Math.max(...validos):Math.min(...validos)):null;
-                return '<tr><td>'+nombre+'</td>'+vals.map(v=>'<td class="'+(mejor!==null&&v===mejor?'c7-mejor':'')+'">'+fmt(v)+'</td>').join('')+'</tr>';
-              }).join('')
-            +'</table></div>';
-        }
-        renderV6();
+    <script>
+    (function(){
+      const CLAVE='mclhpr_caza';
+      const INICIALES=[
+        {nombre:'Calle de Toledo 122 · Imperial, Arganzuela',precio:155814,m2:136,tipo:'Local',enlace:'https://www.idealista.com/inmueble/108437871/',foto:'',nota:'Bajo con escaparate. Posibilidad de cambio de uso previa autorización. 3 locales en bruto unidos; vende servicer. Confirmar ocupación (bar Campiello), cargas y Plan RESIDE.'},
+        {nombre:'Calle de Villaamil · Berruguete, Tetuán',precio:189000,m2:53,tipo:'Local',enlace:'https://www.idealista.com/inmueble/109726835/',foto:'',nota:'Afirma cambio de uso concedido y proyecto aprobado. Pedir licencia. Honorarios no incluidos.'},
+        {nombre:'Calle de Santa Juliana 4 · Bellas Vistas, Tetuán',precio:195000,m2:62,tipo:'Local',enlace:'https://www.idealista.com/inmueble/113159945/',foto:'',nota:'Bajo, techo 3 m, patio propio 8 m², luz natural.'},
+        {nombre:'Paseo de Santa María de la Cabeza · Moscardó, Usera',precio:149000,m2:72,tipo:'Local',enlace:'https://www.pisos.com/comprar/local_comercial-moscardo28026-65072105922_106500/',foto:'',nota:'Bajo, 5 m de fachada. Anuncio: posibilidad de convertir en vivienda.'},
+        {nombre:'Calle Valle de Oro · Opañel, Carabanchel',precio:150000,m2:60,tipo:'Local',enlace:'https://www.pisos.com/comprar/local_comercial-opanel-70044145221_106600/',foto:'',nota:'Entrada independiente. Anuncio menciona transformación a vivienda.'},
+        {nombre:'Ventas · Ciudad Lineal',precio:90000,m2:51,tipo:'Local',enlace:'https://www.pisos.com/comprar/local_comercial-ventas-62500054494_100200/',foto:'',nota:'Bajo. El barato serio; descripción genérica, confirmar luz y cambio de uso.'},
+        {nombre:'Calle del Divino Vallés 38 · Chopera, Arganzuela',precio:136000,m2:81,tipo:'Local',enlace:'https://www.idealista.com/inmueble/113181991/',foto:'',nota:'Bajo en 2 plantas, escaparate y salida de humos.'},
+        {nombre:'Calle Topete · Bellas Vistas, Tetuán',precio:130000,m2:110,tipo:'Local',enlace:'https://www.pisos.com/comprar/local_comercial-bellas_vistas-39210446446_100200/',foto:'',nota:'2 plantas, a reformar. Confirmar m² en planta calle vs sótano.'},
+        {nombre:'Calle de Calatrava · Palacio, Centro',precio:185000,m2:75,tipo:'Local',enlace:'https://www.idealista.com/inmueble/112460590/',foto:'',nota:'Bajo en centro, licencia bar de copas, luz escasa.'},
+        {nombre:'Calle de San Valeriano · Bellas Vistas, Tetuán',precio:180000,m2:100,tipo:'Local',enlace:'https://www.idealista.com/inmueble/110639005/',foto:'',nota:'50 m² calle + 50 m² sótano, esquina, doble salida de humos.'}
+      ];
+      let lista;
+      try{ const g=localStorage.getItem(CLAVE); lista=g?JSON.parse(g):INICIALES.slice(); if(!Array.isArray(lista)) lista=INICIALES.slice(); }
+      catch(e){ lista=INICIALES.slice(); }
+      const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const eur=v=>Math.round(Number(v)||0).toLocaleString('es-ES')+' €';
+      const num=v=>(Number(v)||0).toLocaleString('es-ES',{maximumFractionDigits:2});
+      const m2precio=x=>x.m2>0?Math.round(x.precio/x.m2):0;
+      function guardar(){ try{localStorage.setItem(CLAVE,JSON.stringify(lista));}catch(e){} }
+      function pintar(){
+        const cont=document.getElementById('caza-lista'); if(!cont) return;
+        cont.innerHTML=lista.map((x,i)=>{
+          const foto=x.foto?`<img src="${esc(x.foto)}" alt="" class="w-full h-44 object-cover">`:`<div class="w-full h-44 flex items-center justify-center bg-slate-900 text-blue-300 font-semibold text-center px-4">Ver fotos en el anuncio ↗</div>`;
+          const cab=x.enlace?`<a href="${esc(x.enlace)}" target="_blank" rel="noopener" class="block">${foto}</a>`:foto;
+          return `<article class="bg-slate-800 border border-slate-700 rounded-2xl shadow-lg overflow-hidden">
+            ${cab}
+            <div class="p-4 space-y-2">
+              <h4 class="font-bold text-white">${esc(x.nombre)}</h4>
+              <p class="text-emerald-400 font-bold text-xl">${eur(x.precio)} <span class="text-sm text-slate-300 font-normal">· ${num(x.m2)} m² · ${eur(m2precio(x))}/m² · ${esc(x.tipo)}</span></p>
+              <p class="text-sm text-slate-300">${esc(x.nota)}</p>
+              <label class="flex items-center gap-2 text-sm text-white pt-1"><input type="checkbox" class="caza-check w-5 h-5" data-i="${i}"> Comparar</label>
+              <div class="flex flex-wrap gap-3 pt-2">
+                ${x.enlace?`<a href="${esc(x.enlace)}" target="_blank" rel="noopener" class="text-blue-300 font-semibold text-sm">Abrir anuncio y fotos ↗</a>`:''}
+                <button onclick="cazaDescartar(${i})" class="text-rose-300 font-semibold text-sm cursor-pointer">Descartar</button>
+              </div>
+            </div></article>`;
+        }).join('')||'<p class="text-slate-300">No hay inmuebles en la lista.</p>';
+      }
+      window.cazaAnadir=function(){
+        const v=id=>document.getElementById(id).value.trim();
+        const nombre=v('caza-nombre'), precio=parseFloat(v('caza-precio').replace(',','.'))||0, m2=parseFloat(v('caza-m2').replace(',','.'))||0;
+        const msg=document.getElementById('caza-mensaje');
+        if(!nombre||precio<=0||m2<=0){msg.textContent='Escribe nombre, precio y m² para añadirlo.';return;}
+        msg.textContent='';
+        lista.unshift({nombre,precio,m2,tipo:v('caza-tipo'),enlace:v('caza-enlace'),foto:v('caza-foto'),nota:v('caza-nota')});
+        guardar(); pintar();
+        ['caza-enlace','caza-foto','caza-nombre','caza-precio','caza-m2','caza-nota'].forEach(id=>document.getElementById(id).value='');
+      };
+      window.cazaDescartar=function(i){ lista.splice(i,1); guardar(); pintar(); document.getElementById('caza-comparativa').innerHTML=''; };
+      window.cazaComparar=function(){
+        const sel=[...document.querySelectorAll('.caza-check:checked')].map(c=>lista[+c.dataset.i]);
+        const cont=document.getElementById('caza-comparativa'), msg=document.getElementById('caza-mensaje');
+        if(sel.length<2){msg.textContent='Marca al menos 2 inmuebles para comparar';cont.innerHTML='';return;}
+        if(sel.length>4){msg.textContent='Marca como máximo 4 inmuebles para comparar';return;}
+        msg.textContent='';
+        const minPrecio=Math.min(...sel.map(x=>x.precio)), maxM2=Math.max(...sel.map(x=>x.m2)), minM2p=Math.min(...sel.map(m2precio));
+        const verde=b=>b?' class="px-3 py-2 text-emerald-400 font-bold"':' class="px-3 py-2 text-slate-200"';
+        const fila=(t,fn,best)=>`<tr class="border-t border-slate-700"><th class="px-3 py-2 text-left text-slate-300">${t}</th>${sel.map(x=>`<td${verde(best(x))}>${fn(x)}</td>`).join('')}</tr>`;
+        cont.innerHTML=`<div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-lg overflow-x-auto">
+          <h3 class="text-lg font-semibold text-white mb-3">Comparativa</h3>
+          <table class="w-full text-sm min-w-[560px]"><thead><tr><th class="px-3 py-2"></th>${sel.map(x=>`<th class="px-3 py-2 text-left">${x.enlace?`<a class="text-blue-300" href="${esc(x.enlace)}" target="_blank" rel="noopener">${esc(x.nombre)}</a>`:esc(x.nombre)}</th>`).join('')}</tr></thead><tbody>
+          ${fila('Precio €',x=>eur(x.precio),x=>x.precio===minPrecio)}
+          ${fila('m²',x=>num(x.m2),x=>x.m2===maxM2)}
+          ${fila('€/m²',x=>eur(m2precio(x)),x=>m2precio(x)===minM2p)}
+          ${fila('Tipo',x=>esc(x.tipo),()=>false)}
+          ${fila('Nota',x=>esc(x.nota),()=>false)}
+          </tbody></table>
+          <p class="text-xs text-slate-400 mt-3">Verde = mejor de la fila. Ninguno en verde definitivo hasta confirmar cambio de uso, ocupación y cargas.</p></div>`;
+        cont.scrollIntoView({behavior:'smooth',block:'start'});
+      };
+      guardar(); pintar();
+    })();
     </script>
 </body>
 </html>
