@@ -609,7 +609,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                         <div><label class="text-xs text-slate-300 block mb-1">Alquiler €/mes (0 = estimar)</label><input type="number" min="0" id="caza-alquiler" placeholder="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"></div>
                         <div><label class="text-xs text-slate-300 block mb-1">Reforma € (0 = estimar)</label><input type="number" min="0" id="caza-reforma" placeholder="0" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm"></div>
                     </div>
-                    <div class="md:col-span-2"><label class="text-xs text-slate-300 block mb-1">Detalles / análisis completo (opcional)</label><textarea id="caza-detalles" rows="4" placeholder="Análisis detallado del inmueble…" class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea></div>
+                    <div class="md:col-span-2"><label class="text-xs text-slate-300 block mb-1">Detalles / análisis completo (opcional)</label><textarea id="caza-detalles" rows="4" placeholder="Análisis detallado… Usa **negrita** para lo importante y una línea VERDE: / AMARILLO: / ROJO: para el veredicto." class="w-full bg-slate-900 border border-slate-700 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea></div>
                 </div>
                 <div class="flex flex-wrap gap-3">
                     <button onclick="cazaAnadir()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">Añadir a la lista</button>
@@ -617,7 +617,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                     <label for="caza-csv" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer">📥 Importar CSV</label>
                     <input type="file" id="caza-csv" accept=".csv,text/csv" class="hidden" onchange="cazaImportarCSV(this)">
                 </div>
-                <p class="text-xs text-slate-400">CSV pequeño: nombre;precio;m2;tipo;enlace;foto;nota;detalles;estado;semaforo;alquiler;reforma — una fila por piso/local (estado, semaforo, alquiler y reforma opcionales). Si el enlace ya existe, se actualiza y el cambio de precio queda en el histórico. Si detalles lleva ; o saltos de línea, ponlo entre comillas.</p>
+                <p class="text-xs text-slate-400">CSV pequeño: nombre;precio;m2;tipo;enlace;foto;nota;detalles;estado;semaforo;alquiler;reforma — una fila por piso/local (estado, semaforo, alquiler y reforma opcionales). Si el enlace ya existe, se actualiza y el cambio de precio queda en el histórico. Si nota o detalles lleva ; o saltos de línea, ponlo entre comillas dobles. En detalles, **texto** sale en negrita y la línea VERDE: / AMARILLO: / ROJO: sale entera en ese color.</p>
                 <p id="caza-mensaje" class="text-sm text-amber-300"></p>
             </div>
             <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-lg space-y-3">
@@ -1644,6 +1644,16 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
       catch(e){ lista=INICIALES.slice(); }
       const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const eur=v=>Math.round(Number(v)||0).toLocaleString('es-ES')+' €';
+      // Detalles: escapar primero y solo despues pintar **negrita** y el veredicto en color.
+      function formatoDetalles(t){
+        const negrita=linea=>linea.replace(/\*\*([^*]+)\*\*/g,'<strong class="text-white font-bold">$1</strong>');
+        const colores={VERDE:'bg-emerald-950 text-emerald-300 border-emerald-500',AMARILLO:'bg-amber-950 text-amber-300 border-amber-500',ROJO:'bg-rose-950 text-rose-300 border-rose-500'};
+        return esc(t).split(/\r?\n/).map(linea=>{
+          const m=linea.match(/^\s*(VERDE|AMARILLO|ROJO)\s*:/i);
+          if(m) return '<span class="block font-bold border-l-4 rounded px-2 py-1 my-1 '+colores[m[1].toUpperCase()]+'">'+negrita(linea.trim())+'</span>';
+          return negrita(linea);
+        }).join('<br>');
+      }
       const num=v=>(Number(v)||0).toLocaleString('es-ES',{maximumFractionDigits:2});
       const m2precio=x=>x.m2>0?Math.round(x.precio/x.m2):0;
       function guardar(){ try{localStorage.setItem(CLAVE,JSON.stringify(lista));}catch(e){} }
@@ -1673,9 +1683,17 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         return Math.max(0,Math.round((inversionMax-reformaEst(x))/1.07));
       }
       const checksHechos=x=>CHECKS.filter(c=>x.checklist&&x.checklist[c[0]]).length;
+      function veredictoDetalles(x){
+        const lineas=String(x.detalles||'').split(/\r?\n/);
+        let v='';
+        lineas.forEach(l=>{ const m=l.match(/^\s*(VERDE|AMARILLO|ROJO)\s*:/i); if(m) v=m[1].toLowerCase(); });
+        return v;
+      }
       function semaforo(x){
         if(x.semaforo&&x.semaforo!=='auto') return x.semaforo;
         if(x.estado==='descartado') return 'rojo';
+        const veredicto=veredictoDetalles(x);
+        if(veredicto) return veredicto;
         const max=precioMaximo(x);
         if(max>0&&x.precio>max*1.5) return 'rojo';
         if(checksHechos(x)===CHECKS.length&&max>0&&x.precio<=max) return 'verde';
@@ -1729,7 +1747,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
               <p class="text-sm text-slate-300">${esc(x.nota)}</p>
               <button onclick="cazaDetalles(${i},this)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2.5 rounded-xl text-base cursor-pointer border-2 border-blue-300 shadow-lg">🔎 Ver detalles y checklist</button>
               <div id="caza-detalles-${i}" class="hidden bg-slate-900 border border-slate-700 rounded-lg p-3 space-y-3">
-                <p class="text-sm text-slate-200 whitespace-pre-line">${esc(x.detalles||'Sin análisis detallado todavía. Importa un CSV con la columna detalles o añádelo en el formulario.')}</p>
+                <div class="text-sm text-slate-200 leading-relaxed break-words">${formatoDetalles(x.detalles||'Sin análisis detallado todavía. Importa un CSV con la columna detalles o añádelo en el formulario.')}</div>
                 <div class="grid grid-cols-2 gap-2">
                   <div><label class="text-xs text-slate-300 block mb-1">Estado</label><select onchange="cazaEstado(${i},this.value)" class="w-full bg-slate-800 border border-slate-600 text-white px-2 py-2 rounded-lg text-sm">${opcionesEstado}</select></div>
                   <div><label class="text-xs text-slate-300 block mb-1">Semáforo</label><select onchange="cazaSemaforo(${i},this.value)" class="w-full bg-slate-800 border border-slate-600 text-white px-2 py-2 rounded-lg text-sm">${opcionesSem}</select></div>
@@ -1741,8 +1759,8 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                 <div><p class="text-sm font-bold text-white">Histórico de precio</p><ul class="text-sm text-slate-300 list-disc pl-5">${hist||'<li>Sin histórico</li>'}</ul></div>
               </div>
               <label class="flex items-center gap-2 text-sm text-white pt-1"><input type="checkbox" class="caza-check w-5 h-5" data-i="${i}"> Comparar</label>
-              <div class="flex flex-wrap gap-3 pt-2">
-                ${x.enlace?`<a href="${esc(x.enlace)}" target="_blank" rel="noopener" class="text-blue-300 font-semibold text-sm">Abrir anuncio y fotos ↗</a>`:''}
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                ${x.enlace?'<span class="text-slate-400 text-sm">Toca la foto para abrir el anuncio y ver todas las fotos ↗</span>':''}
                 <button onclick="cazaDescartar(${i})" class="text-rose-300 font-semibold text-sm cursor-pointer">Descartar</button>
               </div>
             </div></article>`;
@@ -1792,10 +1810,10 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
         msg.textContent='';
         const minPrecio=Math.min(...sel.map(x=>x.precio)), maxM2=Math.max(...sel.map(x=>x.m2)), minM2p=Math.min(...sel.map(m2precio)), maxOfertable=Math.max(...sel.map(precioMaximo)), maxDif=Math.max(...sel.map(x=>precioMaximo(x)-x.precio)), maxChecks=Math.max(...sel.map(checksHechos));
         const verde=b=>b?' class="px-3 py-2 text-emerald-400 font-bold"':' class="px-3 py-2 text-slate-200"';
-        const fila=(t,fn,best)=>`<tr class="border-t border-slate-700"><th class="px-3 py-2 text-left text-slate-300">${t}</th>${sel.map(x=>`<td${verde(best(x))}>${fn(x)}</td>`).join('')}</tr>`;
+        const fila=(t,fn,best)=>`<tr class="border-t border-slate-700"><th scope="row" class="sticky left-0 z-10 bg-slate-800 px-3 py-2 text-left text-slate-300 align-top min-w-[110px] shadow-[4px_0_6px_-4px_rgba(0,0,0,0.8)]">${t}</th>${sel.map(x=>`<td${verde(best(x))} style="vertical-align:top;min-width:170px">${fn(x)}</td>`).join('')}</tr>`;
         cont.innerHTML=`<div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl shadow-lg overflow-x-auto">
           <h3 class="text-lg font-semibold text-white mb-3">Comparativa</h3>
-          <table class="w-full text-sm min-w-[560px]"><thead><tr><th class="px-3 py-2"></th>${sel.map(x=>`<th class="px-3 py-2 text-left">${x.enlace?`<a class="text-blue-300" href="${esc(x.enlace)}" target="_blank" rel="noopener">${esc(x.nombre)}</a>`:esc(x.nombre)}</th>`).join('')}</tr></thead><tbody>
+          <table class="w-full text-sm min-w-[560px] border-separate" style="border-spacing:0"><thead><tr><th class="sticky left-0 z-20 bg-slate-800 px-3 py-2 min-w-[110px] shadow-[4px_0_6px_-4px_rgba(0,0,0,0.8)]"></th>${sel.map(x=>`<th class="px-3 py-2 text-left">${x.enlace?`<a class="text-blue-300" href="${esc(x.enlace)}" target="_blank" rel="noopener">${esc(x.nombre)}</a>`:esc(x.nombre)}</th>`).join('')}</tr></thead><tbody>
           ${fila('Precio €',x=>eur(x.precio),x=>x.precio===minPrecio)}
           ${fila('m²',x=>num(x.m2),x=>x.m2===maxM2)}
           ${fila('€/m²',x=>eur(m2precio(x)),x=>m2precio(x)===minM2p)}
@@ -1807,6 +1825,7 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
           ${fila('En lista desde',x=>fechaTxt(x.fechaAlta),()=>false)}
           ${fila('Tipo',x=>esc(x.tipo),()=>false)}
           ${fila('Nota',x=>esc(x.nota),()=>false)}
+          ${fila('Detalles / análisis',x=>'<div class="leading-relaxed break-words">'+formatoDetalles(x.detalles||'Sin análisis detallado todavía.')+'</div>',()=>false)}
           </tbody></table>
           <p class="text-xs text-slate-400 mt-3">Verde = mejor de la fila. Ninguno en verde definitivo hasta confirmar cambio de uso, ocupación y cargas.</p></div>`;
         cont.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1863,8 +1882,8 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
           foto:val(f,idx.foto),
           nota:val(f,idx.nota),
           detalles:val(f,idx.detalles),
-          estado:(function(t){t=t.toLowerCase(); if(/visita/.test(t))return 'visita'; if(/oferta/.test(t))return 'oferta'; if(/comprado/.test(t))return 'comprado'; if(/descartado/.test(t))return 'descartado'; return 'mirando';})(val(f,idx.estado)),
-          semaforo:(function(t){t=t.toLowerCase(); if(/verde/.test(t))return 'verde'; if(/rojo/.test(t))return 'rojo'; if(/amarillo/.test(t))return 'amarillo'; return 'auto';})(val(f,idx.semaforo)),
+          estado:(function(t){t=t.toLowerCase(); if(!t)return ''; if(/visita/.test(t))return 'visita'; if(/oferta/.test(t))return 'oferta'; if(/comprado/.test(t))return 'comprado'; if(/descartado/.test(t))return 'descartado'; if(/mirando/.test(t))return 'mirando'; return ''; })(val(f,idx.estado)),
+          semaforo:(function(t){t=t.toLowerCase(); if(!t)return ''; if(/verde/.test(t))return 'verde'; if(/rojo/.test(t))return 'rojo'; if(/amarillo/.test(t))return 'amarillo'; if(/auto/.test(t))return 'auto'; return ''; })(val(f,idx.semaforo)),
           alquiler:cazaNum(val(f,idx.alquiler)),
           reforma:cazaNum(val(f,idx.reforma))
         })).filter(x=>x.nombre&&x.precio>0&&x.m2>0);
@@ -1886,6 +1905,11 @@ table{color:#334155}th{color:#475569!important}td{border-color:#e2e8f0!important
                 x.fechaAlta=viejo.fechaAlta; x.checklist=viejo.checklist;
                 x.historial=(viejo.historial||[]).slice();
                 if(x.precio!==viejo.precio) x.historial.push({fecha:hoy(),precio:x.precio});
+                if(!x.foto) x.foto=viejo.foto||'';
+                if(!x.nota) x.nota=viejo.nota||'';
+                if(!x.detalles) x.detalles=viejo.detalles||'';
+                if(!x.estado) x.estado=viejo.estado||'mirando';
+                if(!x.semaforo) x.semaforo=viejo.semaforo||'auto';
                 if(!x.alquiler) x.alquiler=viejo.alquiler||0;
                 if(!x.reforma) x.reforma=viejo.reforma||0;
                 lista[i]=normalizar(x);actualizados++;
